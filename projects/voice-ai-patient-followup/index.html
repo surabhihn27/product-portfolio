@@ -1,0 +1,58 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Selling AI voice agents to hospitals: patient follow-up in every language · Surabhi H N</title>
+<meta name="description" content="Indian voice-AI platforms have already reached millions of citizens for public health programmes, on basic phones and in many languages. The next step is making hospitals see themselves in that proof. Pick a buyer to see what they need to hear, then work out what calling every patient would cost.">
+<link rel="stylesheet" href="../../assets/style.css"></head>
+<body>
+<header class="top"><div class="wrap"><a href="../../index.html">← Surabhi H N · Product portfolio</a><span>Go-to-market pack + calculator · Health AI</span></div></header>
+<main class="wrap">
+<section class="hero"><div class="kicker">Go-to-market pack + calculator · Health AI</div><h1>Selling AI voice agents to hospitals: patient follow-up in every language</h1><p class="lede">Indian voice-AI platforms have already reached millions of citizens for public health programmes, on basic phones and in many languages. The next step is making hospitals see themselves in that proof. Pick a buyer to see what they need to hear, then work out what calling every patient would cost.</p>
+<div style="margin-top:12px"><span class="tag">Go-to-market</span><span class="tag">Positioning</span><span class="tag">Audience mapping</span><span class="tag">Cost model</span><span class="tag">Health AI</span></div></section>
+
+<h2>Try it: who’s in the room?</h2>
+<div class="panel"><div style="display:flex;gap:6px;flex-wrap:wrap" id="aud"></div><div id="msg" style="margin-top:14px"></div></div>
+<h2>What does calling every patient cost?</h2>
+<div class="grid2">
+ <div class="panel">
+  <label>Patients to follow up per month <b id="v_n"></b></label><input id="n" type="range" min="500" max="30000" step="500" value="6000">
+  <label>Calls per patient <b id="v_c"></b></label><input id="c" type="range" min="1" max="5" value="2">
+  <label>Minutes per call <b id="v_m"></b></label><input id="m" type="range" min="1" max="6" step="0.5" value="2.5">
+  <label>Voice AI price per minute (₹) <b id="v_p"></b></label><input id="p" type="range" min="2" max="12" step="0.5" value="3.5">
+  <label>Cost of a staff call, all-in (₹) <b id="v_s"></b></label><input id="s" type="range" min="20" max="150" step="5" value="60">
+  <p class="note">₹3.5/minute is one Indian vendor’s published price; the industry range was roughly ₹8–12. Staff call cost is an example: replace it with the hospital’s own.</p>
+ </div>
+ <div class="panel"><div class="grid2"><div><div class="stat" id="ai"></div><small class="note">per month with voice AI</small></div><div><div class="stat" id="st"></div><small class="note">per month with staff calls</small></div></div>
+ <div class="stat good" id="sv" style="margin-top:12px"></div><small class="note">difference per month</small><p class="note" id="hrs"></p></div>
+</div>
+<h2>The 90-day launch</h2>
+<div class="panel"><table><tbody>
+<tr><td><b>Weeks 1–3</b></td><td>Interview 10 hospital operations and nursing leads; rewrite the brief in their words; turn the public-health story into a case study.</td></tr>
+<tr><td><b>Weeks 4–6</b></td><td>Publish the product page and brief; give sales a five-slide deck per audience and an objection guide (safety, data, dialect accuracy).</td></tr>
+<tr><td><b>Weeks 7–10</b></td><td>Closed-door roundtable with 15–20 hospital COOs and medical directors; offer two pilot slots.</td></tr>
+<tr><td><b>Weeks 11–13</b></td><td>Targeted outreach to 50 hospital chains in two states; first pilot results become the first hospital case study.</td></tr></tbody></table>
+<p class="note">Measured by one funnel shared with sales: accounts reached → conversations → qualified opportunities → pilots → paid deployments. Not impressions.</p></div>
+<h2>How I built it</h2>
+<div class="panel"><p>Audience map, positioning, solution brief and launch plan from public information. One rule runs through it: in health, a claim is a promise to a patient. Outcome figures (like fewer no-shows) appear only after a pilot with a stated method; every patient-facing script is approved by the hospital’s clinicians.</p></div>
+
+</main>
+<footer><div class="wrap">Built by Surabhi H N · <a href="https://github.com/surabhihn27/product-portfolio/tree/main/projects/voice-ai-patient-followup">Source and README</a></div></footer>
+<script>
+const css = n => getComputedStyle(document.body).getPropertyValue(n).trim();
+if (window.Chart) { Chart.defaults.font.family = 'system-ui, sans-serif'; Chart.defaults.color = '#6b7280'; Chart.defaults.borderColor = 'rgba(128,128,128,0.18)'; Chart.defaults.maintainAspectRatio = false; }
+
+const $=id=>document.getElementById(id);
+const A={'Hospital COO':['No-shows, staff time, patient experience, cost per call','Every discharged patient gets a call in their language, without adding staff.','Cost per completed call; pilot results from a similar hospital'],
+'Medical director':['Patient safety, accuracy, liability','The agent follows a script you approve, never gives clinical advice, and hands red flags to a nurse.','Escalation flow; call recordings; red-flag rules signed off by clinicians'],
+'IT and procurement':['Data residency, security, integration, contract terms','Built and hosted in India; connects to your hospital system or works from a call list.','Security and data-handling documents; integration options; pricing'],
+'Public health officer':['Reach, language coverage, measurable outcomes','Reach every beneficiary in their language, on any phone.','A national programme case study at the scale of millions of citizens']};
+$('aud').innerHTML=Object.keys(A).map((k,i)=>`<button class="ghost" id="a${i}" onclick="sh(${i})">${k}</button>`).join('');
+window.sh=i=>{const k=Object.keys(A)[i];Object.keys(A).forEach((_,j)=>{$('a'+j).style.background=j===i?'var(--accent)':'';$('a'+j).style.color=j===i?'#fff':'';});
+ $('msg').innerHTML=`<div class="grid3"><div><h3>They care about</h3><p>${A[k][0]}</p></div><div><h3>What we say</h3><p>${A[k][1]}</p></div><div><h3>Proof they need</h3><p>${A[k][2]}</p></div></div>`;};sh(0);
+const inr=v=>'₹'+Math.round(v).toLocaleString('en-IN');
+function run(){const n=+$('n').value,c=+$('c').value,m=+$('m').value,p=+$('p').value,s=+$('s').value;['n','c','m','p','s'].forEach(i=>$('v_'+i).textContent=$(i).value);
+ const ai=n*c*m*p,st=n*c*s;$('ai').textContent=inr(ai);$('st').textContent=inr(st);$('sv').textContent=inr(st-ai);
+ $('hrs').textContent=`That is ${(n*c).toLocaleString('en-IN')} calls a month, roughly ${Math.round(n*c*6/60).toLocaleString('en-IN')} staff hours if each call takes 6 minutes with dialling and notes.`;}
+['n','c','m','p','s'].forEach(i=>$(i).addEventListener('input',run));run();
+
+</script>
+</body></html>

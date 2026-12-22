@@ -1,0 +1,45 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Running a construction-robot pilot to a clear decision · Surabhi H N</title>
+<meta name="description" content="A drywall-finishing robot company scaling pilots across countries needs every pilot to end in one of three decisions: convert, extend with a fix, or stop, and to teach the product something. Tick off site readiness, enter the pilot’s results, and get the decision.">
+<link rel="stylesheet" href="../../assets/style.css"></head>
+<body>
+<header class="top"><div class="wrap"><a href="../../index.html">← Surabhi H N · Product portfolio</a><span>Working tool + playbook · Robotics deployment</span></div></header>
+<main class="wrap">
+<section class="hero"><div class="kicker">Working tool + playbook · Robotics deployment</div><h1>Running a construction-robot pilot to a clear decision</h1><p class="lede">A drywall-finishing robot company scaling pilots across countries needs every pilot to end in one of three decisions: convert, extend with a fix, or stop, and to teach the product something. Tick off site readiness, enter the pilot’s results, and get the decision.</p>
+<div style="margin-top:12px"><span class="tag">Pilot playbook</span><span class="tag">Decision rules</span><span class="tag">Deployment ops</span><span class="tag">Robotics</span></div></section>
+
+<h2>1. Site readiness (gate before the robot ships)</h2>
+<div class="panel" id="ready"></div>
+<h2>2. Go / no-go scorecard</h2>
+<div class="grid2">
+ <div class="panel" id="sc"></div>
+ <div class="panel"><div class="stat" id="dec" style="font-size:26px"></div><p id="why"></p>
+ <p class="note">Decision rule (agreed with the customer before the pilot): all pass → convert. Quality and safety pass, but productivity or reliability short with a known fix → extend two weeks. Quality or safety fail → stop, fix the product, re-pilot.</p></div>
+</div>
+<h2>From the field to the product</h2>
+<div class="panel"><p>Every field issue gets one card: what happened, how often, what it cost (minutes lost, square feet reworked), the workaround, and whether it needs an engineering fix or a process change. Cards are reviewed weekly with engineering; process fixes go straight into the operator field guide and this checklist, so the next pilot starts better than the last.</p></div>
+<h2>How I built it</h2>
+<div class="panel"><p>A pilot playbook (charter, readiness checklist, scorecard, daily log, weekly one-page update) from public information about the company’s plans. It borrows the discipline I used taking a medical device into clinical trials: agree what success means in writing, get the site ready, measure honestly, decide.</p></div>
+
+</main>
+<footer><div class="wrap">Built by Surabhi H N · <a href="https://github.com/surabhihn27/product-portfolio/tree/main/projects/robot-pilot-scorecard">Source and README</a></div></footer>
+<script>
+const css = n => getComputedStyle(document.body).getPropertyValue(n).trim();
+if (window.Chart) { Chart.defaults.font.family = 'system-ui, sans-serif'; Chart.defaults.color = '#6b7280'; Chart.defaults.borderColor = 'rgba(128,128,128,0.18)'; Chart.defaults.maintainAspectRatio = false; }
+
+const $=id=>document.getElementById(id);
+const R={'Access and logistics':['Hoist or lift fits the robot, with capacity','Secure storage and charging with power'],'Site conditions':['Boards hung and prepared to scope','Temperature and humidity within compound spec','Dust control for sanding'],'Safety and people':['GC orientation and site safety plan','Exclusion zone and e-stop drill done','Operators trained and signed off'],'Data':['Connectivity for robot logs','Escalation contact tree']};
+$('ready').innerHTML=Object.entries(R).map(([k,v])=>`<h3 style="margin-top:8px">${k}</h3>`+v.map(x=>`<label style="display:flex;gap:8px;color:inherit"><input type="checkbox" class="rc" checked> ${x}</label>`).join('')).join('')+'<p id="rs" style="font-weight:600"></p>';
+const C=[['q','Finish quality: wall area passing GC inspection first time (%)',96,v=>v>=95,'≥ 95%'],['r','Rework: area needing manual touch-up (%)',4,v=>v<=5,'≤ 5%'],['p','Productivity vs manual baseline (%)',92,v=>v>=100,'≥ 100%'],['u','Uptime in scheduled shifts (%)',88,v=>v>=85,'≥ 85%'],['s','Recordable safety incidents',0,v=>v===0,'0'],['b','Customer says they would buy (1 = yes, 0 = no)',1,v=>v===1,'Yes']];
+$('sc').innerHTML=C.map(c=>`<label>${c[1]} <span class="note">target ${c[4]}</span></label><input type="number" id="${c[0]}" value="${c[2]}">`).join('');
+function run(){const rc=[...document.querySelectorAll('.rc')],ok=rc.filter(x=>x.checked).length;$('rs').innerHTML=ok===rc.length?'<span class="pill ok">Site ready: ship the robot</span>':`<span class="pill no">Not ready: ${rc.length-ok} item(s) open</span>`;
+ const res=Object.fromEntries(C.map(c=>[c[0],c[3](+$(c[0]).value)]));const fails=C.filter(c=>!res[c[0]]).map(c=>c[1].split(':')[0].split('(')[0].trim());
+ let d,w;if(!res.q||!res.s||!res.r){d='<span class="bad">STOP</span>';w='Quality or safety failed: fix the product and re-pilot. Failed: '+fails.join(', ')+'.';}
+ else if(fails.length===0){d='<span class="good">CONVERT</span>';w='Every criterion passed. Move to the commercial deployment agreed in the charter.';}
+ else{d='<span style="color:#9a6700">EXTEND 2 WEEKS</span>';w='Quality and safety pass, but these fall short: '+fails.join(', ')+'. Extend with a named fix and owner, then re-score.';}
+ $('dec').innerHTML=d;$('why').textContent=w;}
+document.addEventListener('input',run);run();
+
+</script>
+</body></html>

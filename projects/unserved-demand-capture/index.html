@@ -1,0 +1,58 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Capturing the demand a home-services app turns away · Surabhi H N</title>
+<meta name="description" content="On-demand house-help apps grow micromarket by micromarket. Two screens silently lose willing customers: “this location is not serviceable” and “all our partners are busy”. Neither lets you leave your intent. I hit both on a real app, so I designed what should happen instead, and a rule for when demand is strong enough to open a new hub.">
+<link rel="stylesheet" href="../../assets/style.css"></head>
+<body>
+<header class="top"><div class="wrap"><a href="../../index.html">← Surabhi H N · Product portfolio</a><span>Clickable prototype + launch model · Quick-service marketplaces</span></div></header>
+<main class="wrap">
+<section class="hero"><div class="kicker">Clickable prototype + launch model · Quick-service marketplaces</div><h1>Capturing the demand a home-services app turns away</h1><p class="lede">On-demand house-help apps grow micromarket by micromarket. Two screens silently lose willing customers: “this location is not serviceable” and “all our partners are busy”. Neither lets you leave your intent. I hit both on a real app, so I designed what should happen instead, and a rule for when demand is strong enough to open a new hub.</p>
+<div style="margin-top:12px"><span class="tag">PRD</span><span class="tag">Clickable prototype</span><span class="tag">Launch model</span><span class="tag">Marketplace ops</span></div></section>
+
+<h2>Try it: the two dead ends, redesigned</h2>
+<div class="grid2">
+ <div><div class="phone"><div class="bar">House help in 10 min</div><div id="scr"></div></div><p class="note" style="text-align:center" id="step"></p>
+ <div style="text-align:center;margin-top:8px"><button class="ghost" onclick="go(0)">Address not served</button> <button class="ghost" onclick="go(3)">All partners busy</button></div></div>
+ <div class="panel"><h3>When to open a hub: the launch rule</h3>
+  <label>Pros at the new hub <b id="v_p"></b></label><input id="p" type="range" min="5" max="50" value="20">
+  <label>Shift hours per Pro <b id="v_h"></b></label><input id="h" type="range" min="4" max="10" value="8">
+  <label>Target day-one utilisation <b id="v_u"></b></label><input id="u" type="range" min="30" max="90" step="5" value="60">
+  <label>Founding homes (prepaid) <b id="v_f"></b></label><input id="f" type="range" min="0" max="400" step="10" value="150">
+  <label>Free waitlist sign-ups <b id="v_w"></b></label><input id="w" type="range" min="0" max="1500" step="20" value="540">
+  <div class="grid2" style="margin-top:12px"><div><div class="stat" id="need"></div><small class="note">active homes needed on day one</small></div><div><div class="stat" id="have"></div><small class="note">expected active homes</small></div></div>
+  <p id="dec" style="font-weight:600"></p>
+  <p class="note">Assumes 1-hour bookings, 2 bookings per active home per week, and that 80% of founding homes and 40% of free sign-ups become active. Prepaid intent is weighted twice as heavily because free sign-ups are cheap.</p></div>
+</div>
+<h2>Metrics</h2>
+<div class="panel"><table><tbody>
+<tr><td><b>North star</b></td><td>Days from hub launch to target utilisation</td></tr>
+<tr><td><b>Funnel</b></td><td>Unserviceable sessions → waitlist → founding pack → first booking within 14 days of launch → second booking</td></tr>
+<tr><td><b>Slot alerts</b></td><td>Sold-out sessions → alert set → booking from alert</td></tr>
+<tr><td><b>Pro side</b></td><td>Pro earnings per shift in weeks 1–4 at new hubs: idle shifts hurt Pros as well as margins</td></tr>
+<tr><td><b>Guardrails</b></td><td>Founding-pack refund rate; ETA at new hubs; no drop in supply or ETA at existing hubs</td></tr></tbody></table></div>
+<h2>How I’d test it</h2>
+<div class="panel"><p>Ship slot alerts and the free waitlist first (alerts can be A/B tested at once on sold-out sessions). Then split the next 8 micromarket launches: 4 chosen by this rule, 4 by today’s criteria, matched on city and housing type. Adopt the rule if it reaches target utilisation at least 30% faster with no rise in refunds.</p></div>
+
+</main>
+<footer><div class="wrap">Built by Surabhi H N · <a href="https://github.com/surabhihn27/product-portfolio/tree/main/projects/unserved-demand-capture">Source and README</a></div></footer>
+<script>
+const css = n => getComputedStyle(document.body).getPropertyValue(n).trim();
+if (window.Chart) { Chart.defaults.font.family = 'system-ui, sans-serif'; Chart.defaults.color = '#6b7280'; Chart.defaults.borderColor = 'rgba(128,128,128,0.18)'; Chart.defaults.maintainAspectRatio = false; }
+
+const $=id=>document.getElementById(id);
+const S=[()=>`<p class="note">📍 J.P. Nagar 7th Phase</p><p><b>We’re not here yet, but we could be soon</b></p><div class="callout" style="font-size:14px"><b>312 of 500</b> homes nearby have asked. Share to move your area up.</div><button style="width:100%;margin-top:10px" onclick="go(1)">Join the waitlist (free)</button><button class="ghost" style="width:100%;margin-top:6px" onclick="go(2)">Become a founding home</button>`,
+ ()=>`<p><b>What would you book?</b></p>${['Cleaning','Dishes','Laundry','Cooking help'].map(t=>`<label style="display:flex;gap:8px;color:inherit"><input type="checkbox" ${t==='Cleaning'?'checked':''}> ${t}</label>`).join('')}<p><b>Usual time</b></p><select><option>Morning (7–10 am)</option><option>Afternoon</option><option>Evening</option></select><button style="width:100%;margin-top:10px" onclick="go(5)">Done: notify me at launch</button>`,
+ ()=>`<p><b>Founding home pack</b></p><p>6 visits at a launch price. Charged only if your hub opens within 60 days, otherwise refunded automatically.</p><button style="width:100%" onclick="go(5)">Reserve my pack</button>`,
+ ()=>`<p class="note">Today</p><p><b>All our partners are busy right now</b></p><p class="note">Today is sold out in your area.</p><p><b>Alert me when a slot opens between</b></p><select><option>Now – 2 pm</option><option>2 – 6 pm</option><option>6 – 9 pm</option></select><button style="width:100%;margin-top:10px" onclick="go(4)">Alert me</button>`,
+ ()=>`<p style="text-align:center;font-size:36px;margin:16px 0 0">🔔</p><p style="text-align:center"><b>A Pro is free at 3:40 pm</b><br><span class="note">Push sent the moment someone frees up</span></p><button style="width:100%" onclick="go(5)">Book now</button><p class="note">Each alert also tells ops which hours need more shifts.</p>`,
+ ()=>`<p style="text-align:center;font-size:36px;margin:16px 0 0">✅</p><p style="text-align:center"><b>Intent captured</b></p><p class="note">Before: this user left and nothing was recorded. Now it feeds one demand view, so ops opens hubs and adds shifts where demand is already proven.</p>`];
+const L=['Unserviceable address','Free waitlist','Founding home (prepaid)','Sold out today','Slot alert','Done'];
+window.go=n=>{$('scr').innerHTML=S[n]();$('step').textContent=L[n];};go(0);
+function rule(){const p=+$('p').value,h=+$('h').value,u=$('u').value/100,f=+$('f').value,w=+$('w').value;
+ ['p','h','f','w'].forEach(i=>$('v_'+i).textContent=$(i).value);$('v_u').textContent=$('u').value+'%';
+ const need=Math.round(p*h*u/(2/7)),have=Math.round(0.8*f+0.4*w);$('need').textContent=need;$('have').textContent=have;
+ $('dec').innerHTML=have>=need?'<span class="pill ok">Open the hub</span> Demand is proven before the first shift.':`<span class="pill mid">Not yet</span> About ${need-have} more active homes needed.`;}
+['p','h','u','f','w'].forEach(i=>$(i).addEventListener('input',rule));rule();
+
+</script>
+</body></html>

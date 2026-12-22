@@ -1,0 +1,48 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Never lose a loan applicant at the bank-statement step · Surabhi H N</title>
+<meta name="description" content="Instant-loan apps verify income by having applicants link their bank account through India’s Account Aggregator network, share net banking, or upload a statement PDF. When the bank’s server fails, most apps show a dead end. This flow gives applicants a clear way forward and a way back. Click through it.">
+<link rel="stylesheet" href="../../assets/style.css"></head>
+<body>
+<header class="top"><div class="wrap"><a href="../../index.html">← Surabhi H N · Product portfolio</a><span>Clickable prototype + PRD · Fintech lending</span></div></header>
+<main class="wrap">
+<section class="hero"><div class="kicker">Clickable prototype + PRD · Fintech lending</div><h1>Never lose a loan applicant at the bank-statement step</h1><p class="lede">Instant-loan apps verify income by having applicants link their bank account through India’s Account Aggregator network, share net banking, or upload a statement PDF. When the bank’s server fails, most apps show a dead end. This flow gives applicants a clear way forward and a way back. Click through it.</p>
+<div style="margin-top:12px"><span class="tag">PRD</span><span class="tag">Clickable prototype</span><span class="tag">User stories</span><span class="tag">Success metrics</span><span class="tag">Fintech</span></div></section>
+
+<h2>Try it: the income step</h2>
+<div class="grid2">
+ <div><div class="phone"><div class="bar" id="bar">Loan application</div><div id="scr"></div></div><p class="note" style="text-align:center" id="step"></p></div>
+ <div class="panel"><h3>Requirements</h3><table><thead><tr><th>As an applicant I want…</th><th>Done when</th></tr></thead><tbody>
+ <tr><td>to know it was the bank, not me, and see the next best option</td><td>On failure: net banking first, then PDF, then “remind me”</td></tr>
+ <tr><td>my progress saved so I don’t start again</td><td>Earlier steps kept for 7 days</td></tr>
+ <tr><td>one reminder at a time I choose, with a link straight back</td><td>One WhatsApp or SMS; deep link opens the income step; no spam</td></tr>
+ <tr><td colspan="2"><b>Credit team:</b> same income-data quality whatever the route (existing tamper checks on PDFs; no policy change)</td></tr></tbody></table>
+ <button class="ghost" id="reset" style="margin-top:12px">Start again</button></div>
+</div>
+<h2>Success metrics</h2>
+<div class="panel"><table><thead><tr><th>Metric</th><th>Type</th><th>Note</th></tr></thead><tbody>
+<tr><td>Income-step completion rate</td><td>Primary</td><td>Split by route: Account Aggregator, net banking, PDF</td></tr>
+<tr><td>Applications recovered within 7 days of a failure</td><td>Primary</td><td>The new behaviour this creates</td></tr>
+<tr><td>Time from application start to disbursal</td><td>Supporting</td><td>Must not rise for applicants who never hit a failure</td></tr>
+<tr><td>Approval rate, fraud flags and early defaults by route</td><td>Guardrail</td><td>Recovered applicants must not be riskier</td></tr>
+<tr><td>Reminder opt-outs and complaints</td><td>Guardrail</td><td>One helpful message, not a nudge campaign</td></tr></tbody></table></div>
+<h2>How I built it</h2>
+<div class="panel"><p>Account Aggregator already made this step easier: one lender reported loan applications up over 15% after switching gateways (Setu case study). So rather than proposing what already exists, I looked at who still falls through. By this step an applicant has already shared PAN and Aadhaar, so recovering them is far cheaper than finding someone new. Rollout: pull failure rates by bank first; if one or two banks cause most failures, start there.</p></div>
+
+</main>
+<footer><div class="wrap">Built by Surabhi H N · <a href="https://github.com/surabhihn27/product-portfolio/tree/main/projects/loan-application-recovery">Source and README</a></div></footer>
+<script>
+const css = n => getComputedStyle(document.body).getPropertyValue(n).trim();
+if (window.Chart) { Chart.defaults.font.family = 'system-ui, sans-serif'; Chart.defaults.color = '#6b7280'; Chart.defaults.borderColor = 'rgba(128,128,128,0.18)'; Chart.defaults.maintainAspectRatio = false; }
+
+const $=id=>document.getElementById(id);let s=0;
+const opt=(t,sub,n,hl)=>`<div class="panel" style="padding:10px;margin:6px 0;cursor:pointer;${hl?'border-color:#2da44e':''}" onclick="go(${n})"><b>${t}</b><br><span class="note">${sub}</span></div>`;
+const S=[()=>`<p class="note">Step 3 of 4 · Income check</p><p><b>Share your salary account</b></p>${opt('Recommended: link your bank','Secure consent, about 30 seconds. No PDFs or passwords.',1,true)}${opt('Net banking login','Log in to your bank',1)}${opt('Upload statement PDF','Last 3 months',1)}<p class="good" style="font-size:13px">Your progress is saved at every step</p>`,
+ ()=>`<p><b>Your bank isn’t responding</b></p><p class="note">It’s the bank’s server, not you.</p>${opt('Try net banking instead','Usually works when linking fails',3,true)}${opt('Upload PDF','We’ll remember the password step',3)}<div class="panel" style="padding:10px;margin:6px 0;cursor:pointer;background:var(--soft)" onclick="go(2)"><b>Remind me at 7 pm</b><br><span class="note">We’ll retry linking automatically</span></div><p class="good" style="font-size:13px"><b>Application 75% done · saved</b></p>`,
+ ()=>`<p class="note">WhatsApp · 7:00 pm</p><div class="panel" style="padding:12px">Hi Arjun, your bank is back online. Your loan application is 75% done: just the income step left. Takes about 30 seconds.<br><button style="width:100%;margin-top:10px" onclick="go(0)">Continue where I left off</button></div><p class="note">Sent once, at the time they chose. Opens straight into step 3.</p>`,
+ ()=>`<p style="text-align:center;font-size:40px;margin:20px 0 0">✅</p><p style="text-align:center"><b>Income verified</b><br><span class="note">On to the final step</span></p>`];
+const L=['Income step','Linking failed: clear fallbacks','One reminder, deep link back','Recovered'];
+window.go=n=>{s=n;$('scr').innerHTML=S[s]();$('step').textContent=L[s];};$('reset').onclick=()=>go(0);go(0);
+
+</script>
+</body></html>

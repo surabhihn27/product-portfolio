@@ -1,0 +1,52 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Teardown: from a ₹99 first booking to a weekly habit · Surabhi H N</title>
+<meta name="description" content="A 10-minute home-services app wins when a discounted first booking turns into a weekly habit. I walked through the instant and scheduled booking flows on a real app one evening in Bengaluru and found five moments where a first-time user could drop off. Step through them, then size the experiments.">
+<link rel="stylesheet" href="../../assets/style.css"></head>
+<body>
+<header class="top"><div class="wrap"><a href="../../index.html">← Surabhi H N · Product portfolio</a><span>Product teardown · Consumer apps</span></div></header>
+<main class="wrap">
+<section class="hero"><div class="kicker">Product teardown · Consumer apps</div><h1>Teardown: from a ₹99 first booking to a weekly habit</h1><p class="lede">A 10-minute home-services app wins when a discounted first booking turns into a weekly habit. I walked through the instant and scheduled booking flows on a real app one evening in Bengaluru and found five moments where a first-time user could drop off. Step through them, then size the experiments.</p>
+<div style="margin-top:12px"><span class="tag">Product teardown</span><span class="tag">Mixpanel event plan</span><span class="tag">A/B test design</span><span class="tag">Consumer apps</span></div></section>
+
+<h2>Step through the five friction points</h2>
+<div class="panel"><div style="display:flex;gap:6px;flex-wrap:wrap" id="tabs"></div><div id="fp" style="margin-top:14px"></div></div>
+<h2>Metrics I’d track</h2>
+<div class="panel"><p><b>North star:</b> weekly repeat bookers. <b>The ratio behind it:</b> the share of first-time ₹99 users who make a second booking at full price within 14 days.</p>
+<table><thead><tr><th>Event</th><th>Key properties</th><th>Question it answers</th></tr></thead><tbody>
+<tr><td>location_checked</td><td>serviceable, micromarket</td><td>How much demand is unserved, and where?</td></tr>
+<tr><td>booking_type_selected</td><td>instant / schedule, eta_shown_min</td><td>Does a longer ETA push users to schedule, or to leave?</td></tr>
+<tr><td>duration_selected</td><td>duration, price, sold_out_options</td><td>Are sold-out options driving drop-off?</td></tr>
+<tr><td>cart_viewed</td><td>listed_price, fees, tax, total</td><td>Does the price change at cart cost conversions?</td></tr>
+<tr><td>service_completed</td><td>eta_promised, eta_actual, expert_id</td><td>Is the promise kept?</td></tr>
+<tr><td>rating_submitted</td><td>stars, wants_same_expert</td><td>What predicts a repeat booking?</td></tr>
+<tr><td>booking_repeated</td><td>days_since_first, same_expert</td><td>How fast does the habit form?</td></tr></tbody></table></div>
+<h2>Size the two experiments</h2>
+<div class="grid2">
+ <div class="panel"><h3>1. All-in price up front</h3><p class="note">Show the full price (fee and tax included) from the first screen. Metric: duration selected → paid. Guardrail: revenue per user.</p>
+ <label>Baseline conversion <b id="v_b1"></b></label><input id="b1" type="range" min="20" max="90" value="60"><label>Lift to detect (points) <b id="v_l1"></b></label><input id="l1" type="range" min="1" max="10" value="3"><div class="stat" id="n1"></div><small class="note">users per arm</small></div>
+ <div class="panel"><h3>2. Book the same expert again</h3><p class="note">After a 4–5 star rating, offer the same expert’s next free slot. Metric: 14-day repeat rate. Guardrail: ETA and expert utilisation.</p>
+ <label>Baseline 14-day repeat <b id="v_b2"></b></label><input id="b2" type="range" min="5" max="60" value="30"><label>Lift to detect (points) <b id="v_l2"></b></label><input id="l2" type="range" min="1" max="10" value="3"><div class="stat" id="n2"></div><small class="note">users per arm</small></div>
+</div>
+<h2>How I built it</h2>
+<div class="panel"><p>A one-session walkthrough on iOS, so every point is a hypothesis to test with real data, not a finding. That caveat is the most important line in the teardown: I’d check each one in SQL (habit rate by ETA shown, sold-out exposure, conversion before and after the cart step) before building anything.</p></div>
+
+</main>
+<footer><div class="wrap">Built by Surabhi H N · <a href="https://github.com/surabhihn27/product-portfolio/tree/main/projects/home-services-teardown">Source and README</a></div></footer>
+<script>
+const css = n => getComputedStyle(document.body).getPropertyValue(n).trim();
+if (window.Chart) { Chart.defaults.font.family = 'system-ui, sans-serif'; Chart.defaults.color = '#6b7280'; Chart.defaults.borderColor = 'rgba(128,128,128,0.18)'; Chart.defaults.maintainAspectRatio = false; }
+function nPerArm(p,d){const p2=Math.min(.999,p+d),pb=(p+p2)/2,za=1.959964,zb=0.841621;return Math.ceil((za*Math.sqrt(2*pb*(1-pb))+zb*Math.sqrt(p*(1-p)+p2*(1-p2)))**2/(d*d));}
+const $=id=>document.getElementById(id);
+const F=[['Address not served','At my home address the app said “not in your area just yet” with the only button disabled. No waitlist or “notify me”, so the demand is lost and never measured, even though the company expands area by area.','Add a waitlist with tasks and usual time; use it as the expansion map.'],
+['Two ₹99 offers compete','A 60-minute instant visit cost ₹99, and a 3-visit starter pack also cost ₹99 with a countdown timer. It wasn’t clear whether the pack covered today’s visit, right when a first-time user is deciding.','One offer per screen, and say plainly what the pack covers.'],
+['The price changes at the last step','₹99 on the duration screen became ₹109.20 at checkout (₹5 mobility fee plus 5% tax), on a new extra cart screen. A late price rise is a classic checkout drop-off trigger.','Test the all-in price up front (experiment 1).'],
+['Supply gaps show as “Sold out”','For an instant booking, every option of 2.5 hours or longer was sold out. For tomorrow morning, 9 of the 12 visible slots between 8:00 and 10:45 were sold out.','Track sold-out exposure by hour and micromarket; offer the nearest free slot.'],
+['The ETA was well above the promise','The brand promise is 10 minutes; at about 6 pm, Instant showed 28–29 minutes.','Log ETA shown vs actual arrival and use it as a segment in every funnel.']];
+$('tabs').innerHTML=F.map((f,i)=>`<button class="ghost" id="t${i}" onclick="show(${i})">${i+1}. ${f[0]}</button>`).join('');
+window.show=i=>{F.forEach((_,k)=>{$('t'+k).style.background=k===i?'var(--accent)':'';$('t'+k).style.color=k===i?'#fff':'';});$('fp').innerHTML=`<h3>${F[i][0]}</h3><p>${F[i][1]}</p><div class="callout"><b>What I’d do:</b> ${F[i][2]}</div>`;};show(0);
+function ss(){[['b1','l1','n1'],['b2','l2','n2']].forEach(([b,l,n])=>{$('v_'+b).textContent=$(b).value+'%';$('v_'+l).textContent=$(l).value;$(n).textContent=nPerArm($(b).value/100,$(l).value/100).toLocaleString('en-IN');});}
+['b1','l1','b2','l2'].forEach(i=>$(i).addEventListener('input',ss));ss();
+
+</script>
+</body></html>

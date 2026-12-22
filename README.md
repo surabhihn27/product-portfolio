@@ -17,6 +17,13 @@ Working prototypes, data analyses and product work. Every project runs in the br
 | [Cutting software onboarding time by 40%](projects/onboarding-time-model/) | Working prototypes | B2B SaaS · Operations | [Live demo](https://surabhihn27.github.io/product-portfolio/projects/onboarding-time-model/) |
 | [Founder’s meeting planner and follow-up tracker](projects/founder-meeting-tracker/) | Working prototypes | Founder’s office · App | [Live demo](https://surabhihn27.github.io/product-portfolio/projects/founder-meeting-tracker/) |
 | [Is this hospital ward safe to go live?](projects/ward-go-live-checker/) | Working prototypes | Medtech · Customer success | [Live demo](https://surabhihn27.github.io/product-portfolio/projects/ward-go-live-checker/) |
+| [From install to first live game in under 2 minutes](projects/first-live-game-onboarding/) | Product work: clickable prototypes | PRD · Consumer social | [Live demo](https://surabhihn27.github.io/product-portfolio/projects/first-live-game-onboarding/) |
+| [Never lose a loan applicant at the bank-statement step](projects/loan-application-recovery/) | Product work: clickable prototypes | PRD · Fintech | [Live demo](https://surabhihn27.github.io/product-portfolio/projects/loan-application-recovery/) |
+| [Capturing the demand a home-services app turns away](projects/unserved-demand-capture/) | Product work: clickable prototypes | PRD · Marketplaces | [Live demo](https://surabhihn27.github.io/product-portfolio/projects/unserved-demand-capture/) |
+| [Teardown: from a ₹99 first booking to a habit](projects/home-services-teardown/) | Product work: clickable prototypes | Teardown · Analytics | [Live demo](https://surabhihn27.github.io/product-portfolio/projects/home-services-teardown/) |
+| [Where should a brain-sensing wellness startup launch first?](projects/wellness-tech-gtm-scorer/) | Strategy and go-to-market | GTM · Health tech | [Live demo](https://surabhihn27.github.io/product-portfolio/projects/wellness-tech-gtm-scorer/) |
+| [Running a construction-robot pilot to a clear decision](projects/robot-pilot-scorecard/) | Strategy and go-to-market | Deployment · Robotics | [Live demo](https://surabhihn27.github.io/product-portfolio/projects/robot-pilot-scorecard/) |
+| [Selling AI voice agents to hospitals](projects/voice-ai-patient-followup/) | Strategy and go-to-market | GTM · Health AI | [Live demo](https://surabhihn27.github.io/product-portfolio/projects/voice-ai-patient-followup/) |
 
 Data notes: projects say clearly which data is real and public (PaySim, Olist, FRED, ClinicalTrials.gov/AACT, Our World in Data, The Economist) and which is made up for illustration.
 

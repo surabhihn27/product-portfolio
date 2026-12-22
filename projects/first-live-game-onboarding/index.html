@@ -1,0 +1,50 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>From install to first live game in under 2 minutes · Surabhi H N</title>
+<meta name="description" content="For a live social gaming app (hosted Tambola, Ludo and trivia rooms, mostly used in India’s Tier 2 and 3 cities), the bet is simple: a new user who plays one live game with a friendly host in their first session is far more likely to come back. Click through the first session I designed.">
+<link rel="stylesheet" href="../../assets/style.css"></head>
+<body>
+<header class="top"><div class="wrap"><a href="../../index.html">← Surabhi H N · Product portfolio</a><span>Clickable prototype + PRD · Consumer social apps</span></div></header>
+<main class="wrap">
+<section class="hero"><div class="kicker">Clickable prototype + PRD · Consumer social apps</div><h1>From install to first live game in under 2 minutes</h1><p class="lede">For a live social gaming app (hosted Tambola, Ludo and trivia rooms, mostly used in India’s Tier 2 and 3 cities), the bet is simple: a new user who plays one live game with a friendly host in their first session is far more likely to come back. Click through the first session I designed.</p>
+<div style="margin-top:12px"><span class="tag">PRD</span><span class="tag">Clickable prototype</span><span class="tag">Metrics</span><span class="tag">A/B test design</span><span class="tag">Consumer social</span></div></section>
+
+<h2>Try it: the first session</h2>
+<div class="grid2">
+ <div><div class="phone"><div class="bar">Live games</div><div id="scr"></div></div><p class="note" style="text-align:center" id="step"></p></div>
+ <div class="panel"><h3>What each screen is doing</h3><div id="why"></div><button class="ghost" id="reset" style="margin-top:12px">Start again</button></div>
+</div>
+<h2>User stories</h2>
+<div class="panel"><table><thead><tr><th>As a…</th><th>I want…</th></tr></thead><tbody>
+<tr><td>New user</td><td>to pick what I enjoy in one tap and land in a game that’s about to start, so I don’t wait in an empty room</td></tr>
+<tr><td>New user</td><td>a free first ticket and quick “say hi” replies, so joining in doesn’t feel awkward or cost me anything</td></tr>
+<tr><td>Host</td><td>to see when a first-timer joins and welcome them in one tap, without slowing my game</td></tr>
+<tr><td>The app</td><td>to send new users to hosts with good welcome records, so the first impression is the best one</td></tr></tbody></table></div>
+<h2>How we’d know it worked</h2>
+<div class="grid2"><div class="panel"><table><tbody>
+<tr><td><b>Primary</b></td><td>% of new users who join a live game in session 1; Day-1 and Day-7 retention</td></tr>
+<tr><td><b>Supporting</b></td><td>Time from install to first game (target: under 2 minutes)</td></tr>
+<tr><td><b>Guardrails</b></td><td>Host load, reports and blocks from new users; coin spend in week 1 (free tickets should start spending, not replace it)</td></tr></tbody></table></div>
+<div class="panel"><h3>Size the A/B test</h3><label>Today’s Day-7 retention <b id="v_b"></b></label><input id="b" type="range" min="5" max="50" value="20"><label>Lift to detect (points) <b id="v_l"></b></label><input id="l" type="range" min="1" max="10" value="3"><div class="stat" id="n" style="margin-top:8px"></div><small class="note">new installs per group (95% confidence, 80% power)</small></div></div>
+<h2>How I built it</h2>
+<div class="panel"><p>A PRD with wireframes, metrics and a test plan, then this clickable version. The choice: ship the host welcome first if engineering is tight. It is the cheapest change and may carry most of the effect, because in a social app the product is the people.</p></div>
+
+</main>
+<footer><div class="wrap">Built by Surabhi H N · <a href="https://github.com/surabhihn27/product-portfolio/tree/main/projects/first-live-game-onboarding">Source and README</a></div></footer>
+<script>
+const css = n => getComputedStyle(document.body).getPropertyValue(n).trim();
+if (window.Chart) { Chart.defaults.font.family = 'system-ui, sans-serif'; Chart.defaults.color = '#6b7280'; Chart.defaults.borderColor = 'rgba(128,128,128,0.18)'; Chart.defaults.maintainAspectRatio = false; }
+function nPerArm(p,d){const p2=Math.min(.999,p+d),pb=(p+p2)/2,za=1.959964,zb=0.841621;return Math.ceil((za*Math.sqrt(2*pb*(1-pb))+zb*Math.sqrt(p*(1-p)+p2*(1-p2)))**2/(d*d));}
+const $=id=>document.getElementById(id);let s=0,pickG='';
+const S=[()=>`<p><b>What do you enjoy?</b></p>${['Tambola','Ludo','Trivia','Music rooms','Just chat'].map(g=>`<button class="ghost" style="width:100%;margin:4px 0" onclick="pickG='${g}';go(1)">${g}</button>`).join('')}<p class="note">One tap. No sign-up wall before the first game.</p>`,
+ ()=>`<p><b>Live now · ${pickG}</b></p>${[['Riya’s Housie Night','142 playing','Next game in 1 min'],['Indore Club','88 playing','Next game in 3 min'],['Sunday Special','51 playing','Starts in 6 min']].map((r,i)=>`<div class="panel" style="padding:10px;margin:6px 0"><b>${r[0]}</b><br><span class="note">Hindi · ${r[1]}</span><br><span class="bad" style="font-size:13px;font-weight:700">${r[2]}</span><button style="float:right;padding:4px 12px" onclick="go(2)">Join</button><div style="clear:both"></div></div>`).join('')}<p class="note">Ranked by language, game starting soon, friendly host.</p>`,
+ ()=>`<div class="callout" style="font-size:14px"><b>Riya:</b> Welcome Priya from Indore! Your first ticket is free 🎉</div><div style="display:grid;grid-template-columns:repeat(5,1fr);gap:4px;margin:10px 0">${Array.from({length:15},(_,i)=>`<div style="background:var(--soft);text-align:center;border-radius:4px;padding:6px 0;font-size:13px">${i*6+3}</div>`).join('')}</div><p class="note">Say hi:</p>${['Hi everyone!','First time here','Good luck!'].map(c=>`<button class="ghost" style="padding:3px 8px;font-size:12px;margin:2px" onclick="go(3)">${c}</button>`).join('')}<button style="width:100%;margin-top:10px" onclick="go(3)">Claim free ticket</button>`,
+ ()=>`<p style="text-align:center;font-size:40px;margin:20px 0 0">🎟️</p><p style="text-align:center"><b>You’re in the game.</b><br><span class="note">Time from install: about 70 seconds</span></p><p class="note">Next session: a reminder from Riya’s room before tomorrow’s game.</p>`];
+const W=['<p><b>1. One-tap choice.</b> Instead of a home screen full of options, ask one question. It personalises the next screen and costs the user nothing.</p>','<p><b>2. Rooms about to start.</b> The biggest first-session killer is waiting in an empty room. Rank by “starts soon”, language and host quality.</p>','<p><b>3. A human welcome.</b> The host greets the newcomer by name, a free first ticket removes the cost of trying, and quick replies remove the awkwardness of typing.</p>','<p><b>4. The goal of session one:</b> a live game with a friendly host, inside 2 minutes.</p>'];
+window.go=n=>{s=n;$('scr').innerHTML=S[s]();$('why').innerHTML=W.slice(0,s+1).join('');$('step').textContent='Screen '+(s+1)+' of 4';};
+$('reset').onclick=()=>go(0);go(0);
+function ss(){const b=$('b').value/100,l=$('l').value/100;$('v_b').textContent=$('b').value+'%';$('v_l').textContent=$('l').value;$('n').textContent=nPerArm(b,l).toLocaleString('en-IN');}
+['b','l'].forEach(i=>$(i).addEventListener('input',ss));ss();
+
+</script>
+</body></html>

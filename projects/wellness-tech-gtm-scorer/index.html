@@ -1,0 +1,44 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Where should a brain-sensing wellness startup launch first? · Surabhi H N</title>
+<meta name="description" content="An EEG + AI startup can measure stress and focus. The question is who to sell to first. I scored six segments and recommended employers over consumers. Change the weights to your own view of what matters and see if the answer holds.">
+<link rel="stylesheet" href="../../assets/style.css"></head>
+<body>
+<header class="top"><div class="wrap"><a href="../../index.html">← Surabhi H N · Product portfolio</a><span>Go-to-market strategy tool · Health tech</span></div></header>
+<main class="wrap">
+<section class="hero"><div class="kicker">Go-to-market strategy tool · Health tech</div><h1>Where should a brain-sensing wellness startup launch first?</h1><p class="lede">An EEG + AI startup can measure stress and focus. The question is who to sell to first. I scored six segments and recommended employers over consumers. Change the weights to your own view of what matters and see if the answer holds.</p>
+<div style="margin-top:12px"><span class="tag">Market research</span><span class="tag">Segment scoring</span><span class="tag">Positioning</span><span class="tag">Pilot design</span></div></section>
+
+<h2>Try it: weight what matters</h2>
+<div class="grid2">
+ <div class="panel" id="wts"></div>
+ <div class="panel"><table><thead><tr><th>#</th><th>Segment</th><th class="num">Score</th></tr></thead><tbody id="rank"></tbody></table><p id="call" style="font-weight:600"></p></div>
+</div>
+<h2>Why I recommended employers first</h2>
+<div class="grid3">
+ <div class="panel"><h3>The cost is visible</h3><p>Deloitte estimates poor mental health costs Indian employers about ₹1.1 lakh crore a year through absenteeism, presenteeism and attrition.</p></div>
+ <div class="panel"><h3>Spend exists, proof doesn’t</h3><p>Employers already buy wellness programmes but rarely measure whether stress falls. A measurement layer fits an existing budget.</p></div>
+ <div class="panel"><h3>Consumer EEG is crowded</h3><p>Established headbands and headphones sell globally at US$250 to $1,000+. Competing there on a pre-launch budget is the hardest path.</p></div>
+</div>
+<h2>Positioning and the pilot</h2>
+<div class="panel"><p><b>Positioning:</b> “the measurement layer for workplace wellness: see what works, invest only in that.” That makes wellness providers partners rather than competitors.</p>
+<p><b>Six-week pilot:</b> 60–100 volunteers at one company; EEG baseline plus a validated stress questionnaire in week 1; the company’s existing programme vs a waitlist group; re-measure in week 6. <b>Guardrails:</b> voluntary and consented; individual data never shared with the employer, only group results; wellness language, never diagnosis.</p></div>
+<h2>How I built it</h2>
+<div class="panel"><p>Public research into the employer wellness and consumer EEG markets, a scoring of six segments, and a 90-day plan. Making the weights adjustable is the point: a founder can disagree with my scores and see instantly whether the recommendation survives.</p></div>
+
+</main>
+<footer><div class="wrap">Built by Surabhi H N · <a href="https://github.com/surabhihn27/product-portfolio/tree/main/projects/wellness-tech-gtm-scorer">Source and README</a></div></footer>
+<script>
+const css = n => getComputedStyle(document.body).getPropertyValue(n).trim();
+if (window.Chart) { Chart.defaults.font.family = 'system-ui, sans-serif'; Chart.defaults.color = '#6b7280'; Chart.defaults.borderColor = 'rgba(128,128,128,0.18)'; Chart.defaults.maintainAspectRatio = false; }
+
+const S=[["Corporate HR and wellness (IT, BFSI, GCCs)",5,4,4,5,4],["Wellness and EAP providers",4,3,4,5,4],["Sports and high-performance teams",4,3,3,4,5],["Defence and research partners",4,3,2,5,4],["Consumers and students (direct)",3,2,3,4,3],["Clinical (therapists, hospitals)",5,3,1,4,1]],K=['Pain','Budget','Speed to pilot','Fit with the product','Low claim risk'];const $=id=>document.getElementById(id);
+$('wts').innerHTML='<h3>Weights</h3>'+K.map((k,i)=>`<label>${k} <b id="vw${i}"></b></label><input id="w${i}" type="range" min="0" max="5" value="${i===4?3:i===2?3:2}">`).join('')+'<p class="note">Each segment is scored 1–5 on every criterion (my scores, from public research).</p>';
+function run(){const w=K.map((_,i)=>+$('w'+i).value);w.forEach((v,i)=>$('vw'+i).textContent=v);const tw=w.reduce((a,b)=>a+b,0)||1;
+ const r=S.map(s=>({n:s[0],v:s.slice(1).reduce((a,x,i)=>a+x*w[i],0)/tw})).sort((a,b)=>b.v-a.v);
+ $('rank').innerHTML=r.map((x,i)=>`<tr><td>${i+1}</td><td>${x.n}</td><td class="num">${x.v.toFixed(2)}</td></tr>`).join('');
+ $('call').textContent='Launch first with: '+r[0].n+'. Runner-up: '+r[1].n+'.';}
+K.forEach((_,i)=>$('w'+i).addEventListener('input',run));run();
+
+</script>
+</body></html>
