@@ -1,0 +1,59 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Making AI trial-matching checkable: a criterion review queue · Surabhi H N</title>
+<meta name="description" content="An AI can suggest patients for a cancer trial, but a coordinator still has to confirm every eligibility criterion against the chart. I sized the problem with SQL on ClinicalTrials.gov, then designed the review screen. Click through it below.">
+<link rel="stylesheet" href="../../assets/style.css"><script src="../../assets/chart.umd.js"></script></head>
+<body>
+<header class="top"><div class="wrap"><a href="../../index.html">← Surabhi H N · Product portfolio</a><span>Data analysis + clickable prototype · Health AI</span></div></header>
+<main class="wrap">
+<section class="hero"><div class="kicker">Data analysis + clickable prototype · Health AI</div><h1>Making AI trial-matching checkable: a criterion review queue</h1><p class="lede">An AI can suggest patients for a cancer trial, but a coordinator still has to confirm every eligibility criterion against the chart. I sized the problem with SQL on ClinicalTrials.gov, then designed the review screen. Click through it below.</p>
+<div style="margin-top:12px"><span class="tag">SQL (PostgreSQL, AACT)</span><span class="tag">PRD</span><span class="tag">Clickable prototype</span><span class="tag">Success metrics</span></div></section>
+
+<section class="grid3" style="margin-top:12px">
+ <div class="panel"><div class="stat">11,721<small>recruiting interventional oncology trials analysed (AACT database)</small></div></div>
+ <div class="panel"><div class="stat">19 vs 12<small>median eligibility criteria: cancer trials vs other trials</small></div></div>
+ <div class="panel"><div class="stat">44–56 min<small>per manual eligibility check at one US cancer centre (Penberthy et al., 2012)</small></div></div>
+</section>
+<h2>The criteria that are hardest to check are also the most common</h2>
+<div class="panel"><div class="chart"><canvas id="cr"></canvas></div><p class="note">Share of oncology trials mentioning each criterion type (keyword search, validated on a hand check of 10 trials: 19 of 20 judgments agreed).</p></div>
+<h2>Try it: review an AI-matched patient</h2>
+<div class="panel">
+ <p class="note" style="margin-top:0">Made-up patient and trial. Unclear or out-of-date criteria must be decided one by one; met criteria can be accepted together. Every override needs a reason, which becomes the audit trail and a list of model errors.</p>
+ <div style="display:flex;justify-content:space-between;flex-wrap:wrap;gap:8px"><b>Patient P-0417 · Trial: Phase II, advanced non-small-cell lung cancer</b><span id="prog" class="note"></span></div>
+ <table style="margin-top:8px"><thead><tr><th>Criterion</th><th>AI says</th><th>Evidence</th><th>Your decision</th></tr></thead><tbody id="rq"></tbody></table>
+ <div style="margin-top:12px;display:flex;gap:8px;flex-wrap:wrap"><button class="ghost" id="acceptMet">Accept all “Met”</button><button id="ready" disabled>Send to PI</button></div>
+ <p id="log" class="note"></p>
+</div>
+<h2>How we’d know it works</h2>
+<div class="grid3"><div class="panel"><h3>Primary</h3><p>Median review time per candidate, from opening to “Ready for PI” or rejected.</p></div>
+<div class="panel"><h3>Guardrails</h3><p>PI rejection rate and second-reviewer disagreement. Both rise if coordinators start rubber-stamping.</p></div>
+<div class="panel"><h3>For the ML team</h3><p>Override rate by criterion type: it shows exactly where the model is wrong.</p></div></div>
+<h2>How I built it</h2>
+<div class="panel"><p>PostgreSQL on the AACT copy of ClinicalTrials.gov: CTEs, regex to count criteria, percentiles. The design choice: make speed and safety pull together. Met items can be bulk-accepted, but anything unclear or stale must be looked at, so faster never means rubber-stamped.</p></div>
+
+</main>
+<footer><div class="wrap">Built by Surabhi H N · <a href="https://github.com/surabhihn27/product-portfolio/tree/main/projects/trial-eligibility-review">Source and README</a></div></footer>
+<script>
+const css = n => getComputedStyle(document.body).getPropertyValue(n).trim();
+if (window.Chart) { Chart.defaults.font.family = 'system-ui, sans-serif'; Chart.defaults.color = '#6b7280'; Chart.defaults.borderColor = 'rgba(128,128,128,0.18)'; Chart.defaults.maintainAspectRatio = false; }
+
+const C=[{"criterion_type":"Performance status (ECOG/Karnofsky)","pct_of_trials":"65.2"},{"criterion_type":"Time window or washout","pct_of_trials":"49.3"},{"criterion_type":"Lab values","pct_of_trials":"42.2"},{"criterion_type":"Biomarker or mutation","pct_of_trials":"30.2"},{"criterion_type":"Measurable disease (RECIST)","pct_of_trials":"28.6"},{"criterion_type":"Prior lines of therapy","pct_of_trials":"26.7"},{"criterion_type":"Brain or CNS metastases","pct_of_trials":"17.4"}];const $=id=>document.getElementById(id);
+new Chart($('cr'),{type:'bar',data:{labels:C.map(r=>r.criterion_type),datasets:[{label:'% of oncology trials',data:C.map(r=>+r.pct_of_trials),backgroundColor:'#1f6feb'}]},options:{indexAxis:'y',scales:{x:{max:100}}}});
+const R=[
+ {c:'ECOG performance status 0–1',s:'Unclear',e:'“Patient ambulatory, tires easily” – clinic note, 12 Oct',stale:false},
+ {c:'No systemic therapy in the last 28 days',s:'Unclear',e:'Last carboplatin dose: 2 Nov – infusion record',stale:true},
+ {c:'Measurable disease per RECIST 1.1',s:'Met',e:'“3.2 cm RUL mass” – CT report, 30 Oct',stale:false},
+ {c:'EGFR mutation negative',s:'Met',e:'EGFR wild-type – molecular report, 14 Sep',stale:false},
+ {c:'ALT and AST ≤ 2.5× upper limit',s:'Met',e:'ALT 34, AST 29 U/L – lab, 4 Nov',stale:false},
+ {c:'No untreated brain metastases',s:'Missing data',e:'No brain imaging found in chart',stale:false}];
+const D=R.map(()=>null),log=[];
+function pill(s){return s==='Met'?'<span class="pill ok">Met</span>':s==='Unclear'?'<span class="pill mid">Unclear</span>':'<span class="pill no">'+s+'</span>';}
+function draw(){$('rq').innerHTML=R.map((r,i)=>`<tr><td>${r.c}${r.stale?' <span class="pill no">Older than the 28-day window</span>':''}</td><td>${pill(r.s)}</td><td class="note">${r.e}</td><td>${D[i]?('<b>'+D[i]+'</b>'):`<button class="ghost" onclick="dec(${i},'Accepted')">Accept</button> <button class="ghost" onclick="dec(${i},'Overridden')">Override</button>`}</td></tr>`).join('');
+const done=D.filter(Boolean).length;$('prog').textContent=done+' of '+R.length+' decided';$('ready').disabled=done<R.length;$('log').textContent=log.join(' · ');}
+window.dec=(i,d)=>{let why='';if(d==='Overridden'){why=prompt('Reason for override (logged for the audit trail and the ML team):','');if(why===null)return;}D[i]=d;log.push(R[i].c.split(' ')[0]+': '+d+(why?(' – '+why):''));draw();};
+$('acceptMet').onclick=()=>{R.forEach((r,i)=>{if(r.s==='Met'&&!D[i]&&!r.stale){D[i]='Accepted';}});log.push('Bulk-accepted Met criteria');draw();};
+$('ready').onclick=()=>{$('log').textContent='Sent to PI with '+log.length+' logged decisions.';$('ready').disabled=true;};
+draw();
+
+</script>
+</body></html>

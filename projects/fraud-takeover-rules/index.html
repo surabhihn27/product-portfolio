@@ -1,0 +1,79 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Catching account-takeover fraud in mobile money · Surabhi H N</title>
+<meta name="description" content="Fraud in this data is one move: take over an account, empty it, cash out within the hour. The existing rule catches 0.2% of it. Build your own rule below and see what it catches, and what it costs genuine customers.">
+<link rel="stylesheet" href="../../assets/style.css"><script src="../../assets/chart.umd.js"></script></head>
+<body>
+<header class="top"><div class="wrap"><a href="../../index.html">← Surabhi H N · Product portfolio</a><span>Data analysis · Fintech</span></div></header>
+<main class="wrap">
+<section class="hero"><div class="kicker">Data analysis · Fintech</div><h1>Catching account-takeover fraud in mobile money</h1><p class="lede">Fraud in this data is one move: take over an account, empty it, cash out within the hour. The existing rule catches 0.2% of it. Build your own rule below and see what it catches, and what it costs genuine customers.</p>
+<div style="margin-top:12px"><span class="tag">SQL (DuckDB)</span><span class="tag">Python</span><span class="tag">Rule design</span><span class="tag">Stress testing</span></div></section>
+
+<section class="grid3" style="margin-top:12px">
+ <div class="panel"><div class="stat">6.36M<small>simulated mobile-money transactions (PaySim, 30 days)</small></div></div>
+ <div class="panel"><div class="stat bad">0.2%<small>of fraud caught by today’s rule (16 of 8,213 cases)</small></div></div>
+ <div class="panel"><div class="stat">97.6%<small>of fraud moves exactly the whole account balance</small></div></div>
+</section>
+<h2>Try it: design a fraud rule</h2>
+<div class="grid2">
+ <div class="panel">
+  <h3>Rule: hold transfers and cash-outs that empty the whole account</h3>
+  <label for="h1">Only between these hours: from <b id="h1v"></b> to <b id="h2v"></b></label>
+  <input id="h1" type="range" min="0" max="23" value="0"><input id="h2" type="range" min="0" max="23" value="7">
+  <label for="gr">Assumed share of genuine transactions that also empty the account: <b id="grv"></b></label>
+  <input id="gr" type="range" min="0.1" max="5" step="0.1" value="1">
+  <p class="note">The data has zero genuine full drains, which is a simulator artefact, not reality. This slider is the stress test: it sets how many good customers the rule would also stop.</p>
+ </div>
+ <div class="panel">
+  <div class="grid2">
+   <div><div class="stat good" id="caught"></div><small class="note">of all fraud caught</small></div>
+   <div><div class="stat" id="hit"></div><small class="note">genuine customers held (estimate)</small></div>
+   <div><div class="stat" id="prec"></div><small class="note">of holds that are really fraud</small></div>
+   <div><div class="stat" id="verdict" style="font-size:20px"></div></div>
+  </div>
+ </div>
+</div>
+<h2>Why night is where fraud stands out</h2>
+<div class="panel"><div class="chart"><canvas id="hr"></canvas></div>
+<p class="note">Fraud runs at about 340 cases every hour; genuine volume collapses at night. 12am–8am carries 1% of genuine transfers and cash-outs but a third of fraud.</p></div>
+<h2>What I found and what I’d do</h2>
+<div class="grid2">
+ <div class="panel"><h3>Findings</h3><ul class="clean">
+  <li>All fraud sits in transfers (0.77% fraud) and cash-outs (0.18%).</li>
+  <li>4,078 of 4,097 fraud transfers (99.5%) are cashed out for the same amount in the same hour.</li>
+  <li>8.5% of night transactions are fraud against 0.20% by day.</li>
+  <li><b>Data check:</b> 99.3% of fraud transfers show the receiver’s balance as 0 before and after. That’s bookkeeping in the simulator, not behaviour, so I refused to use it: a model built on it would look perfect here and fail in real life.</li></ul></div>
+ <div class="panel"><h3>Recommendation</h3><ul class="clean">
+  <li><b>Hold and verify full drains at night.</b> A third of fraud, and about 9 in 10 holds are real fraud even under the stress test.</li>
+  <li><b>Light friction by day:</b> step-up authentication plus a 30–60 minute cool-off before cash-out breaks the take-over pattern without blocking good customers.</li>
+  <li><b>Measure the real full-drain rate first.</b> It sets every threshold: at 0.1%, daytime alerts would be 66% fraud instead of 16%.</li></ul></div>
+</div>
+<h2>How I built it</h2>
+<div class="panel"><p>SQL in DuckDB on the public PaySim dataset (6,362,620 rows), with Python for the stress test. The key choice was what <i>not</i> to use: the strongest-looking signal in the data was an artefact, so I built rules on behaviour that would survive in the real world and made the uncertainty a slider instead of hiding it. <a href="https://github.com/surabhihn27/product-portfolio/tree/main/projects/fraud-takeover-rules">SQL and Python are in the repo.</a></p></div>
+
+</main>
+<footer><div class="wrap">Built by Surabhi H N · <a href="https://github.com/surabhihn27/product-portfolio/tree/main/projects/fraud-takeover-rules">Source and README</a></div></footer>
+<script>
+const css = n => getComputedStyle(document.body).getPropertyValue(n).trim();
+if (window.Chart) { Chart.defaults.font.family = 'system-ui, sans-serif'; Chart.defaults.color = '#6b7280'; Chart.defaults.borderColor = 'rgba(128,128,128,0.18)'; Chart.defaults.maintainAspectRatio = false; }
+
+const H=[{"h":0,"g":17914,"f":300},{"h":1,"g":5647,"f":358},{"h":2,"g":1550,"f":372},{"h":3,"g":454,"f":326},{"h":4,"g":238,"f":274},{"h":5,"g":266,"f":366},{"h":6,"g":546,"f":358},{"h":7,"g":2214,"f":328},{"h":8,"g":9934,"f":368},{"h":9,"g":119687,"f":341},{"h":10,"g":186649,"f":375},{"h":11,"g":197916,"f":324},{"h":12,"g":218222,"f":339},{"h":13,"g":213560,"f":346},{"h":14,"g":199009,"f":353},{"h":15,"g":187795,"f":341},{"h":16,"g":200561,"f":345},{"h":17,"g":202453,"f":353},{"h":18,"g":270338,"f":343},{"h":19,"g":299591,"f":342},{"h":20,"g":238549,"f":340},{"h":21,"g":90579,"f":347},{"h":22,"g":60813,"f":351},{"h":23,"g":37711,"f":323}], D=[{"h":0,"fd":295,"g":17914},{"h":1,"fd":353,"g":5647},{"h":2,"fd":360,"g":1550},{"h":3,"fd":316,"g":454},{"h":4,"fd":273,"g":238},{"h":5,"fd":364,"g":266},{"h":6,"fd":353,"g":546},{"h":7,"fd":327,"g":2214},{"h":8,"fd":356,"g":9934},{"h":9,"fd":338,"g":119687},{"h":10,"fd":355,"g":186649},{"h":11,"fd":321,"g":197916},{"h":12,"fd":330,"g":218222},{"h":13,"fd":336,"g":213560},{"h":14,"fd":341,"g":199009},{"h":15,"fd":332,"g":187795},{"h":16,"fd":340,"g":200561},{"h":17,"fd":336,"g":202453},{"h":18,"fd":335,"g":270338},{"h":19,"fd":338,"g":299591},{"h":20,"fd":333,"g":238549},{"h":21,"fd":335,"g":90579},{"h":22,"fd":334,"g":60813},{"h":23,"fd":317,"g":37711}], TOTAL=8213;
+const $=id=>document.getElementById(id), fmt=n=>Math.round(n).toLocaleString('en-IN');
+const lab=h=>((h%12)||12)+(h<12?'am':'pm');
+function inWin(h,a,b){return a<=b? (h>=a&&h<=b) : (h>=a||h<=b);}
+function run(){
+ const a=+$('h1').value,b=+$('h2').value,gr=+$('gr').value/100;
+ $('h1v').textContent=lab(a); $('h2v').textContent=lab(b+1>23?0:b+1); $('grv').textContent=(+$('gr').value).toFixed(1)+'%';
+ let f=0,g=0; D.forEach(r=>{ if(inWin(r.h,a,b)){ f+=r.fd; g+=r.g*gr; } });
+ $('caught').textContent=(100*f/TOTAL).toFixed(1)+'%'; $('hit').textContent=fmt(g);
+ const p=f/(f+g||1); $('prec').textContent=(100*p).toFixed(0)+'%';
+ $('verdict').innerHTML=p>=0.7?'<span class="pill ok">Worth a hard hold</span>':p>=0.3?'<span class="pill mid">Use light friction</span>':'<span class="pill no">Too many good customers</span>';
+}
+['h1','h2','gr'].forEach(i=>$(i).addEventListener('input',run)); run();
+new Chart($('hr'),{type:'bar',data:{labels:H.map(r=>lab(r.h)),datasets:[
+ {label:'Genuine transactions (thousands)',data:H.map(r=>r.g/1000),backgroundColor:'#9db7e0',yAxisID:'y'},
+ {label:'Fraud rate %',data:H.map(r=>100*r.f/(r.f+r.g)),type:'line',borderColor:'#d1242f',backgroundColor:'#d1242f',yAxisID:'y1',tension:.3,pointRadius:2}]},
+ options:{scales:{y:{title:{display:true,text:'Genuine (thousands)'}},y1:{position:'right',grid:{drawOnChartArea:false},title:{display:true,text:'Fraud rate %'}}}}});
+
+</script>
+</body></html>

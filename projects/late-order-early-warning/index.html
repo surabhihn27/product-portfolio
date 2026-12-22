@@ -1,0 +1,63 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>A morning agent that flags medicine orders at risk of arriving late · Surabhi H N</title>
+<meta name="description" content="For an online specialty pharmacy, a late order means a cancer or transplant patient waits for medicine. Most delays are visible a day early in the data. This agent checks every open order each morning and sends each owner only their list, with the reason. Tune the rules and watch the list change.">
+<link rel="stylesheet" href="../../assets/style.css"><script src="../../assets/chart.umd.js"></script></head>
+<body>
+<header class="top"><div class="wrap"><a href="../../index.html">← Surabhi H N · Product portfolio</a><span>Working prototype · Operations + AI agents</span></div></header>
+<main class="wrap">
+<section class="hero"><div class="kicker">Working prototype · Operations + AI agents</div><h1>A morning agent that flags medicine orders at risk of arriving late</h1><p class="lede">For an online specialty pharmacy, a late order means a cancer or transplant patient waits for medicine. Most delays are visible a day early in the data. This agent checks every open order each morning and sends each owner only their list, with the reason. Tune the rules and watch the list change.</p>
+<div style="margin-top:12px"><span class="tag">Python</span><span class="tag">JavaScript</span><span class="tag">AI agent design</span><span class="tag">Power BI</span><span class="tag">Operations</span></div></section>
+
+<h2>Try it: tune the rules</h2>
+<div class="grid2">
+ <div class="panel">
+  <label>Flag prescriptions not verified after <b id="v_rx"></b> hours</label><input id="rx" type="range" min="1" max="12" value="4">
+  <label>Flag cold-chain parcels with no scan for <b id="v_cold"></b> hours</label><input id="cold" type="range" min="4" max="24" value="12">
+  <label>Flag stock-outs due within <b id="v_so"></b> day(s)</label><input id="so" type="range" min="0" max="3" value="1">
+  <label style="display:flex;gap:8px;align-items:center;margin-top:12px"><input id="t3" type="checkbox" checked> Flag next-day promises to Tier 3+ towns that haven’t moved</label>
+  <p class="note">420 made-up open orders across three hubs.</p>
+ </div>
+ <div class="panel"><div class="grid2"><div><div class="stat" id="tot"></div><small class="note">orders at risk of missing their promised date</small></div><div><div class="chart" style="height:180px"><canvas id="own"></canvas></div></div></div></div>
+</div>
+<h2>What each owner receives at 9 am</h2>
+<div class="grid2" id="msgs"></div>
+<h2>The Power BI page for the weekly leadership review</h2>
+<div class="panel"><table><thead><tr><th>Visual</th><th>Question it answers</th></tr></thead><tbody>
+<tr><td>On-time delivery %, by week and city tier</td><td>Are we getting better, and where are we weakest?</td></tr>
+<tr><td>At-risk orders flagged vs rescued</td><td>Is the agent actually saving deliveries?</td></tr>
+<tr><td>Delay reasons, by hub</td><td>Which fix (people, stock, courier) would move the number most?</td></tr>
+<tr><td>Prescription verification time</td><td>Is the pharmacist queue the bottleneck?</td></tr></tbody></table></div>
+<h2>How I built it</h2>
+<div class="panel"><p>A Python prototype (ported to JavaScript here) on made-up data. Choices: the rules stay in plain code anyone can read and change, and an LLM only writes the message on top of them, so nobody has to trust a black box about which orders are at risk. Rollout: run it beside the manual report for a week, then switch the manual report off once the agent catches everything it did.</p></div>
+
+</main>
+<footer><div class="wrap">Built by Surabhi H N · <a href="https://github.com/surabhihn27/product-portfolio/tree/main/projects/late-order-early-warning">Source and README</a></div></footer>
+<script>
+const css = n => getComputedStyle(document.body).getPropertyValue(n).trim();
+if (window.Chart) { Chart.defaults.font.family = 'system-ui, sans-serif'; Chart.defaults.color = '#6b7280'; Chart.defaults.borderColor = 'rgba(128,128,128,0.18)'; Chart.defaults.maintainAspectRatio = false; }
+
+const $=id=>document.getElementById(id);let seed=7;const rnd=()=>{seed=(seed*16807)%2147483647;return (seed-1)/2147483646;};
+const pick=(a,w)=>{let r=rnd(),s=0;for(let i=0;i<a.length;i++){s+=w[i];if(r<s)return a[i];}return a[a.length-1];};
+const hubs=['Bengaluru','Chennai','Guwahati'],O=[];
+for(let i=0;i<420;i++)O.push({id:'MM'+(40100+i),hub:pick(hubs,[.45,.35,.2]),tier:pick(['Metro','Tier 2','Tier 3+'],[.45,.3,.25]),due:pick([0,1,1,2,3],[.2,.2,.2,.2,.2]),
+ rx:rnd()<.1?Math.ceil(rnd()*30):0,stock:pick(['in','supplier','out'],[.85,.1,.05]),cold:rnd()<.18,scan:rnd()<.8?Math.floor(rnd()*11):11+Math.floor(rnd()*30)});
+let ch;function run(){const rx=+$('rx').value,cold=+$('cold').value,so=+$('so').value,t3=$('t3').checked;
+ $('v_rx').textContent=rx;$('v_cold').textContent=cold;$('v_so').textContent=so;
+ const F=[];O.forEach(o=>{let r=null;
+  if(o.rx>rx)r=['Prescription not verified for '+o.rx+'h','Pharmacist team'];
+  else if(o.stock==='out'&&o.due<=so)r=['Out of stock, due in '+o.due+' day(s)','Procurement'];
+  else if(o.stock==='supplier'&&o.due===0)r=['Waiting on supplier, due today','Procurement'];
+  else if(o.cold&&o.scan>cold)r=['Cold-chain parcel, no scan for '+o.scan+'h','Hub ops'];
+  else if(t3&&o.tier==='Tier 3+'&&o.due<=1&&o.scan>10)r=['Tier 3+ next-day promise, not moving','Logistics'];
+  if(r)F.push({...o,why:r[0],owner:r[1]});});
+ $('tot').textContent=F.length+' ('+Math.round(100*F.length/O.length)+'%)';
+ const owners=['Pharmacist team','Procurement','Hub ops','Logistics'],cnt=owners.map(w=>F.filter(f=>f.owner===w).length);
+ if(ch)ch.destroy();ch=new Chart($('own'),{type:'doughnut',data:{labels:owners,datasets:[{data:cnt,backgroundColor:['#1f6feb','#d29922','#d1242f','#8250df']}]},options:{plugins:{legend:{position:'right',labels:{boxWidth:10}}}}});
+ $('msgs').innerHTML=owners.map((w,i)=>{const f=F.filter(x=>x.owner===w);if(!f.length)return '';
+  const top=f.slice(0,3).map(x=>`<li><b>${x.id}</b> (${x.hub}): ${x.why}</li>`).join('');
+  return `<div class="panel"><h3>${w} · ${f.length} order${f.length>1?'s':''}</h3><p class="note" style="margin:0">Good morning. These need action before noon, most urgent first:</p><ul class="clean">${top}</ul>${f.length>3?`<p class="note">+ ${f.length-3} more in the full list</p>`:''}</div>`;}).join('');}
+['rx','cold','so','t3'].forEach(i=>$(i).addEventListener('input',run));run();
+
+</script>
+</body></html>

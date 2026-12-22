@@ -1,0 +1,53 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Is this hospital ward safe to go live? A device go-live checker · Surabhi H N</title>
+<meta name="description" content="Contactless patient monitors only keep patients safe if the right device is on the right bed and alerts reach the right nurse. A swapped device ID shows one patient’s vitals against another’s bed. This checker validates beds, devices and users before go-live and gives a single go / no-go. The sample ward has errors planted in it: find and fix them.">
+<link rel="stylesheet" href="../../assets/style.css"></head>
+<body>
+<header class="top"><div class="wrap"><a href="../../index.html">← Surabhi H N · Product portfolio</a><span>Working app · Customer success in medtech</span></div></header>
+<main class="wrap">
+<section class="hero"><div class="kicker">Working app · Customer success in medtech</div><h1>Is this hospital ward safe to go live? A device go-live checker</h1><p class="lede">Contactless patient monitors only keep patients safe if the right device is on the right bed and alerts reach the right nurse. A swapped device ID shows one patient’s vitals against another’s bed. This checker validates beds, devices and users before go-live and gives a single go / no-go. The sample ward has errors planted in it: find and fix them.</p>
+<div style="margin-top:12px"><span class="tag">JavaScript</span><span class="tag">Excel</span><span class="tag">SOPs</span><span class="tag">Customer success</span><span class="tag">Medical devices</span></div></section>
+
+<section class="grid3" style="margin-top:12px">
+ <div class="panel"><div class="stat" id="dec" style="font-size:24px"></div><small class="note">go-live decision</small></div>
+ <div class="panel"><div class="stat" id="ready"></div><small class="note">beds ready</small></div>
+ <div class="panel"><div class="stat" id="nis"></div><small class="note">issues to fix</small></div>
+</section>
+<h2>Beds and devices</h2>
+<div class="panel"><p class="note" style="margin-top:0">Edit any cell. Hours since data arrived over the threshold counts as offline.</p>
+ <label>Offline threshold (hours) <b id="v_th"></b></label><input id="th" type="range" min="1" max="24" value="6" style="max-width:300px">
+ <table><thead><tr><th>Bed</th><th>Device serial</th><th class="num">Hours since data</th><th>Check</th></tr></thead><tbody id="bt"></tbody></table></div>
+<h2>Users</h2>
+<div class="panel"><table><thead><tr><th>User</th><th>Role</th><th>Ward access</th><th>Trained</th><th>Check</th></tr></thead><tbody id="ut"></tbody></table></div>
+<h2>The four-stage go-live SOP behind it</h2>
+<div class="panel"><table><thead><tr><th>Stage</th><th>Steps</th><th>Exit check</th></tr></thead><tbody>
+<tr><td>1. Prepare (D-7 to D-3)</td><td>Bed list and ward structure from the hospital; users and roles; alert escalation contact per ward; network coverage at every bed</td><td>Bed and user lists signed off by the hospital</td></tr>
+<tr><td>2. Configure (D-3 to D-1)</td><td>Map each device to its bed; least-privilege access; alert routing; run this checker</td><td>Zero issues</td></tr>
+<tr><td>3. Go live (D0)</td><td>Bed by bed: sensor under the right mattress, live vitals against the right bed; test alert to each ward; train nurses</td><td>Every bed live; test alerts acknowledged</td></tr>
+<tr><td>4. Hypercare (D1–D14)</td><td>Daily offline devices, unacknowledged alerts, access issues; weekly ward check-in</td><td>7 days with no open P1/P2</td></tr></tbody></table></div>
+<h2>How I built it</h2>
+<div class="panel"><p>First as an Excel tracker with automatic checks and a summary tab, then as this app, alongside an incident playbook (P1 to P4 response times). The design choice: one decision, not a dashboard. A busy customer-success lead should see “not ready: 5 issues” and be able to trace each one to a row.</p></div>
+
+</main>
+<footer><div class="wrap">Built by Surabhi H N · <a href="https://github.com/surabhihn27/product-portfolio/tree/main/projects/ward-go-live-checker">Source and README</a></div></footer>
+<script>
+const css = n => getComputedStyle(document.body).getPropertyValue(n).trim();
+if (window.Chart) { Chart.defaults.font.family = 'system-ui, sans-serif'; Chart.defaults.color = '#6b7280'; Chart.defaults.borderColor = 'rgba(128,128,128,0.18)'; Chart.defaults.maintainAspectRatio = false; }
+
+const $=id=>document.getElementById(id);
+const B=[['W3-01','MX-1042',1],['W3-02','MX-1043',2],['W3-03','MX-1044',9],['W3-04','MX-1043',1],['W3-05','',0],['W3-06','MX-1047',3],['W3-06','MX-1048',1],['W3-08','MX-1049',2]];
+const U=[['Nurse Asha R.','Nurse','Ward 3','Yes'],['Nurse Vikram S.','Nurse','Ward 3','No'],['Dr Meera K.','Doctor','Ward 3','Yes'],['Ravi P.','','Ward 3','Yes'],['Nurse Divya T.','Nurse','','Yes']];
+function cell(v,t,i,j){return `<td><input value="${v}" data-t="${t}" data-i="${i}" data-j="${j}" style="min-height:32px;padding:4px 8px"></td>`;}
+function run(){const th=+$('th').value;$('v_th').textContent=th;let issues=0,ready=0;
+ const bedCount={},devCount={};B.forEach(b=>{bedCount[b[0]]=(bedCount[b[0]]||0)+1;if(b[1])devCount[b[1]]=(devCount[b[1]]||0)+1;});
+ $('bt').innerHTML=B.map((b,i)=>{const p=[];if(!b[1])p.push('No device on this bed');if(b[1]&&devCount[b[1]]>1)p.push('Same device on two beds');if(bedCount[b[0]]>1)p.push('Duplicate bed ID');if(b[1]&&+b[2]>th)p.push('Offline for '+b[2]+'h');
+  issues+=p.length;if(!p.length)ready++;return `<tr>${cell(b[0],'b',i,0)}${cell(b[1],'b',i,1)}${cell(b[2],'b',i,2)}<td>${p.length?p.map(x=>'<span class="pill no">'+x+'</span>').join(' '):'<span class="pill ok">OK</span>'}</td></tr>`;}).join('');
+ $('ut').innerHTML=U.map((u,i)=>{const p=[];if(!u[1])p.push('No role');if(!u[2])p.push('No ward access');if(u[3]!=='Yes')p.push('Not trained');issues+=p.length;
+  return `<tr>${cell(u[0],'u',i,0)}${cell(u[1],'u',i,1)}${cell(u[2],'u',i,2)}${cell(u[3],'u',i,3)}<td>${p.length?p.map(x=>'<span class="pill no">'+x+'</span>').join(' '):'<span class="pill ok">OK</span>'}</td></tr>`;}).join('');
+ $('ready').textContent=ready+' of '+B.length;$('nis').textContent=issues;$('dec').innerHTML=issues?'<span class="bad">NOT READY</span>':'<span class="good">READY TO GO LIVE</span>';}
+document.addEventListener('change',e=>{const t=e.target;if(!t.dataset.t)return;(t.dataset.t==='b'?B:U)[+t.dataset.i][+t.dataset.j]=t.value;run();});
+$('th').addEventListener('input',run);run();
+
+</script>
+</body></html>

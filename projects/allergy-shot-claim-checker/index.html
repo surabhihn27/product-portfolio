@@ -1,0 +1,84 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Catching allergy-shot billing denials before claims go out · Surabhi H N</title>
+<meta name="description" content="Allergy shots are the recurring revenue of an allergy clinic, and their preparation code (CPT 95165) is billed under different unit rules by almost every US payer. This checker tests a claim against the patient’s payer rule and paperwork before it is submitted, and the calculator shows what that is worth to a clinic.">
+<link rel="stylesheet" href="../../assets/style.css"></head>
+<body>
+<header class="top"><div class="wrap"><a href="../../index.html">← Surabhi H N · Product portfolio</a><span>Working prototype · US healthcare revenue cycle</span></div></header>
+<main class="wrap">
+<section class="hero"><div class="kicker">Working prototype · US healthcare revenue cycle</div><h1>Catching allergy-shot billing denials before claims go out</h1><p class="lede">Allergy shots are the recurring revenue of an allergy clinic, and their preparation code (CPT 95165) is billed under different unit rules by almost every US payer. This checker tests a claim against the patient’s payer rule and paperwork before it is submitted, and the calculator shows what that is worth to a clinic.</p>
+<div style="margin-top:12px"><span class="tag">Python</span><span class="tag">JavaScript</span><span class="tag">Excel ROI model</span><span class="tag">PRD</span><span class="tag">US payer rules</span></div></section>
+
+<h2>Try it: check a claim</h2>
+<div class="grid2">
+ <div class="panel">
+  <label for="payer">Payer</label><select id="payer"></select>
+  <label for="phase">Treatment phase</label><select id="phase"><option value="build">Build-up (first year)</option><option value="maint">Maintenance</option></select>
+  <label for="billed">Units already billed in this payer’s window</label><input id="billed" type="number" min="0" value="110">
+  <label for="units">Units on this claim</label><input id="units" type="number" min="1" value="30">
+  <label for="vials">Vials prepared</label><input id="vials" type="number" min="1" value="3">
+  <label style="display:flex;gap:8px;align-items:center;margin-top:12px"><input id="log" type="checkbox" checked> Signed extract order and mixing log on file</label>
+ </div>
+ <div class="panel"><div id="res"></div><p class="note" id="rule"></p></div>
+</div>
+<h2>The rules it checks</h2>
+<div class="panel"><table><thead><tr><th>Payer (examples)</th><th>95165 limit</th><th>Source</th></tr></thead><tbody id="rules"></tbody></table>
+<p class="note">From public payer policies; rules change, so each line needs an owner and a review date before production use.</p></div>
+<h2>Run it on a sample clinic</h2>
+<div class="panel"><p>On 320 made-up patients on shots, the checker flagged <b>71 claims (22%)</b> before submission: 37 would exceed a period cap, 34 were missing a mixing log or signed order, 7 were over Medicare’s 30-unit daily limit. The flags go to the biller with the reason and the fix; the agent never changes a claim by itself.</p></div>
+<h2>What it’s worth to one clinic</h2>
+<div class="grid2">
+ <div class="panel">
+  <label>95165 claims per month <b id="v_c"></b></label><input id="c" type="range" min="100" max="2000" step="50" value="600">
+  <label>Initial denial rate on those claims <b id="v_d"></b></label><input id="d" type="range" min="2" max="25" step="0.5" value="12">
+  <label>Share of denials caused by unit limits or missing records <b id="v_p"></b></label><input id="p" type="range" min="10" max="90" step="5" value="50">
+  <label>Average paid value of a claim ($) <b id="v_v"></b></label><input id="v" type="range" min="50" max="400" step="10" value="150">
+  <p class="note">Fixed assumptions: the checker catches 80% of preventable denials; an appeal costs $57.23 (Premier, via HFMA); 40% of denied value is never recovered; 30 staff minutes per denial at $25/hour.</p>
+ </div>
+ <div class="panel"><div class="grid2">
+  <div><div class="stat" id="o_n"></div><small class="note">denials prevented per month</small></div>
+  <div><div class="stat" id="o_h"></div><small class="note">billing staff hours freed per month</small></div>
+  <div><div class="stat good" id="o_m"></div><small class="note">value per month</small></div>
+  <div><div class="stat good" id="o_y"></div><small class="note">value per year</small></div></div>
+  <p class="note">The industry initial denial rate was 11.65% in 2025 (Kodiak Solutions via HFMA). In a real pilot these inputs come from the clinic’s own billing report in the first call.</p></div>
+</div>
+<h2>How I’d take it from pilot to paid</h2>
+<div class="panel"><table><thead><tr><th>When</th><th>What happens</th><th>Measure</th></tr></thead><tbody>
+<tr><td>Demo</td><td>Run the check on the clinic’s last 90 days of claims: a free denial audit that shows real money found</td><td>Dollars at risk found</td></tr>
+<tr><td>Day 0</td><td>Agree success criteria and the conversion rule with the practice manager</td><td>Signed criteria</td></tr>
+<tr><td>Days 1–30</td><td>Checker runs live; weekly check-in on flags, false alarms and staff time</td><td>Correct flags ≥ 90%</td></tr>
+<tr><td>Day 30</td><td>Business review against the baseline: denial rate, hours freed, dollars protected</td><td>Convert if 4 of 5 criteria are met</td></tr></tbody></table></div>
+<h2>How I built it</h2>
+<div class="panel"><p>Mapped payer rules from public policies, built the checker in Python (ported to JavaScript here), and an Excel ROI model with a pilot scorecard. Choices: route flags to a person instead of auto-fixing claims, because a wrong automatic change to a claim is worse than a denial; and make the ROI a calculator the clinic fills in, not a number I claim.</p></div>
+
+</main>
+<footer><div class="wrap">Built by Surabhi H N · <a href="https://github.com/surabhihn27/product-portfolio/tree/main/projects/allergy-shot-claim-checker">Source and README</a></div></footer>
+<script>
+const css = n => getComputedStyle(document.body).getPropertyValue(n).trim();
+if (window.Chart) { Chart.defaults.font.family = 'system-ui, sans-serif'; Chart.defaults.color = '#6b7280'; Chart.defaults.borderColor = 'rgba(128,128,128,0.18)'; Chart.defaults.maintainAspectRatio = false; }
+
+const RULES={'Medicare':{daily:30,perVial:10,txt:'1 unit = 1 cc; max 10 units per vial; 30 units per day',src:'CMS billing articles; ACAAI'},
+'Anthem (BCBS)':{cap:150,maintCap:120,txt:'150 units in year one, 120 in maintenance (per year)',src:'Anthem CG-MED-52 (via UTHealth)'},
+'Premera':{daily:150,cap:250,txt:'250 units per rolling 12 months, across all providers',src:'Premera CP.PP.409'},
+'Texas Medicaid':{cap:160,txt:'160 units per year',src:'Texas Children’s Health Plan'},
+'BCBS Texas':{cap:60,txt:'60 units per 2 months',src:'BCBSTX policy (via UTHealth)'},
+'UnitedHealthcare':{docs:true,txt:'Plan-specific; growing record requests and denials in 2026',src:'ACAAI, Feb 2026'}};
+const $=id=>document.getElementById(id);
+Object.entries(RULES).forEach(([k,r])=>{const o=document.createElement('option');o.textContent=k;$('payer').appendChild(o);$('rules').insertAdjacentHTML('beforeend',`<tr><td>${k}</td><td>${r.txt}</td><td class="note">${r.src}</td></tr>`);});
+function check(){const p=$('payer').value,r=RULES[p],b=+$('billed').value,u=+$('units').value,v=+$('vials').value,ph=$('phase').value,issues=[];
+ if(r.daily&&u>r.daily)issues.push(['Over the daily limit',`${u} units on one day; limit is ${r.daily}. Split the preparation across service dates.`]);
+ if(r.perVial&&u>r.perVial*v)issues.push(['Over 10 units per vial',`${v} vial(s) allow ${r.perVial*v} units; bill units as cc prepared.`]);
+ let cap=r.cap;if(p==='Anthem (BCBS)'&&ph==='maint')cap=r.maintCap;
+ if(cap&&b+u>cap)issues.push(['Would exceed the period cap',`${b} + ${u} = ${b+u} units against a cap of ${cap}. ${Math.max(0,cap-b)} units left: bill those now, hold the rest or request authorisation.`]);
+ if(!$('log').checked)issues.push(['Missing records','Attach the signed extract order and mixing log; payers request them on review.']);
+ $('res').innerHTML=issues.length?`<span class="pill no">Hold: ${issues.length} issue${issues.length>1?'s':''}</span>`+issues.map(i=>`<h3 style="margin-top:14px">${i[0]}</h3><p style="margin:0">${i[1]}</p>`).join(''):'<span class="pill ok">Clear to submit</span><p>Within this payer’s limits, with records on file.</p>';
+ $('rule').textContent=p+': '+r.txt;}
+['payer','phase','billed','units','vials','log'].forEach(i=>$(i).addEventListener('input',check));check();
+const money=n=>'$'+Math.round(n).toLocaleString('en-US');
+function roi(){const c=+$('c').value,d=$('d').value/100,p=$('p').value/100,v=+$('v').value;
+ $('v_c').textContent=c;$('v_d').textContent=$('d').value+'%';$('v_p').textContent=$('p').value+'%';$('v_v').textContent='$'+v;
+ const n=c*d*p*0.8,m=n*57.23+n*v*0.4+n*0.5*25;$('o_n').textContent=Math.round(n);$('o_h').textContent=(n*0.5).toFixed(0);$('o_m').textContent=money(m);$('o_y').textContent=money(m*12);}
+['c','d','p','v'].forEach(i=>$(i).addEventListener('input',roi));roi();
+
+</script>
+</body></html>

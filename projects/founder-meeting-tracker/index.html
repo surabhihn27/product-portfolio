@@ -1,0 +1,69 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>A founder’s meeting planner and follow-up tracker · Surabhi H N</title>
+<meta name="description" content="A founder with clients in five time zones loses deals to two small failures: a call booked at the wrong hour, and a promised follow-up nobody chased. This app plans meetings across time zones (clock changes included) and turns every action from the minutes into a daily chase list. Your entries stay in your own browser.">
+<link rel="stylesheet" href="../../assets/style.css"></head>
+<body>
+<header class="top"><div class="wrap"><a href="../../index.html">← Surabhi H N · Product portfolio</a><span>Working app · Founder’s office operations</span></div></header>
+<main class="wrap">
+<section class="hero"><div class="kicker">Working app · Founder’s office operations</div><h1>A founder’s meeting planner and follow-up tracker</h1><p class="lede">A founder with clients in five time zones loses deals to two small failures: a call booked at the wrong hour, and a promised follow-up nobody chased. This app plans meetings across time zones (clock changes included) and turns every action from the minutes into a daily chase list. Your entries stay in your own browser.</p>
+<div style="margin-top:12px"><span class="tag">JavaScript</span><span class="tag">Excel</span><span class="tag">Process design</span><span class="tag">Founder’s office</span></div></section>
+
+<h2>1. Plan a client meeting</h2>
+<div class="panel"><div class="grid3">
+ <div><label for="md">Date</label><input id="md" type="date"></div>
+ <div><label for="mz">Client city</label><select id="mz"></select></div>
+ <div><label for="mt">Client’s local start time</label><input id="mt" type="time" value="09:00"></div>
+ <div><label for="mc">Client</label><input id="mc" placeholder="e.g. Acme Health"></div>
+ <div><label for="mu">Duration (minutes)</label><input id="mu" type="number" value="45" min="15" step="15"></div>
+ <div><label>Your time (India)</label><div class="stat" id="ist" style="font-size:24px"></div></div></div>
+ <p id="warn" class="note"></p>
+ <div style="display:flex;gap:8px;flex-wrap:wrap"><button id="addm">Add meeting</button><button class="ghost" id="copy">Copy invite text</button></div>
+ <table style="margin-top:12px"><thead><tr><th>Date</th><th>Client</th><th>Their time</th><th>Your time</th><th></th></tr></thead><tbody id="mtab"></tbody></table></div>
+<h2>2. Track the follow-ups</h2>
+<div class="panel"><div class="grid3">
+ <div><label for="aa">Action</label><input id="aa" placeholder="Send revised proposal"></div>
+ <div><label for="ao">Owner</label><input id="ao" placeholder="Founder"></div>
+ <div><label for="ad">Due</label><input id="ad" type="date"></div></div>
+ <div style="margin-top:10px"><button id="adda">Add action</button></div>
+ <table style="margin-top:12px"><thead><tr><th>Action</th><th>Owner</th><th>Due</th><th>Status</th><th></th></tr></thead><tbody id="atab"></tbody></table></div>
+<h2>3. Today’s brief</h2>
+<div class="panel" id="brief"></div>
+<h2>How I built it</h2>
+<div class="panel"><p>First as a spreadsheet (time-zone table with clock-change dates, a meeting planner and an action log with overdue flags), then as this app. The key choice: compute time zones from the real time-zone database, not fixed offsets, because the US and UK change clocks on different dates and a fixed offset quietly books calls an hour off for weeks each year.</p></div>
+
+</main>
+<footer><div class="wrap">Built by Surabhi H N · <a href="https://github.com/surabhihn27/product-portfolio/tree/main/projects/founder-meeting-tracker">Source and README</a></div></footer>
+<script>
+const css = n => getComputedStyle(document.body).getPropertyValue(n).trim();
+if (window.Chart) { Chart.defaults.font.family = 'system-ui, sans-serif'; Chart.defaults.color = '#6b7280'; Chart.defaults.borderColor = 'rgba(128,128,128,0.18)'; Chart.defaults.maintainAspectRatio = false; }
+
+const $=id=>document.getElementById(id);
+const Z={'New York':'America/New_York','San Francisco':'America/Los_Angeles','London':'Europe/London','Berlin':'Europe/Berlin','Dubai':'Asia/Dubai','Singapore':'Asia/Singapore','Sydney':'Australia/Sydney','Toronto':'America/Toronto'};
+Object.keys(Z).forEach(k=>{const o=document.createElement('option');o.textContent=k;$('mz').appendChild(o);});
+const today=new Date();const iso=d=>d.toISOString().slice(0,10);$('md').value=iso(new Date(today.getTime()+2*864e5));$('ad').value=iso(today);
+const load=(k,d)=>{try{return JSON.parse(localStorage.getItem(k))||d;}catch(e){return d;}},save=(k,v)=>{try{localStorage.setItem(k,JSON.stringify(v));}catch(e){}};
+let M=load('fmt_m',[{d:iso(new Date(today.getTime()+864e5)),c:'Northwind Clinics (example)',z:'New York',t:'10:00',u:45}]);
+let A=load('fmt_a',[{a:'Send pilot proposal (example)',o:'Founder',d:iso(new Date(today.getTime()-2*864e5)),s:'Open'},{a:'Share security questionnaire (example)',o:'Ops',d:iso(today),s:'Open'},{a:'Book reference call (example)',o:'Founder',d:iso(new Date(today.getTime()+3*864e5)),s:'Open'}]);
+function offsetMin(tz,date){const dt=new Date(date+'T12:00:00Z');const p=new Intl.DateTimeFormat('en-US',{timeZone:tz,hour12:false,year:'numeric',month:'2-digit',day:'2-digit',hour:'2-digit',minute:'2-digit'}).formatToParts(dt).reduce((a,x)=>(a[x.type]=x.value,a),{});
+ const asUTC=Date.UTC(+p.year,+p.month-1,+p.day,+p.hour%24,+p.minute);return (asUTC-dt.getTime())/60000;}
+function toIST(date,tz,time){const [h,m]=time.split(':').map(Number);const utc=Date.UTC(...date.split('-').map((v,i)=>i===1?v-1:+v),h,m)-offsetMin(tz,date)*60000;
+ return new Date(utc).toLocaleString('en-IN',{timeZone:'Asia/Kolkata',weekday:'short',day:'numeric',month:'short',hour:'numeric',minute:'2-digit'});}
+function istHour(date,tz,time){const [h,m]=time.split(':').map(Number);const utc=Date.UTC(...date.split('-').map((v,i)=>i===1?v-1:+v),h,m)-offsetMin(tz,date)*60000;return +new Date(utc).toLocaleString('en-GB',{timeZone:'Asia/Kolkata',hour:'2-digit',hour12:false});}
+function plan(){const s=toIST($('md').value,Z[$('mz').value],$('mt').value);$('ist').textContent=s;const h=istHour($('md').value,Z[$('mz').value],$('mt').value);
+ $('warn').innerHTML=(h>=23||h<7)?'<span class="pill no">Late night in India: check this works for you</span>':'<span class="pill ok">Inside Indian working hours</span>';}
+['md','mz','mt'].forEach(i=>$(i).addEventListener('input',plan));plan();
+function drawM(){$('mtab').innerHTML=M.map((m,i)=>`<tr><td>${m.d}</td><td>${m.c}</td><td>${m.t} ${m.z}</td><td>${toIST(m.d,Z[m.z],m.t)}</td><td><button class="ghost" onclick="M.splice(${i},1);save('fmt_m',M);drawM();brief()">Remove</button></td></tr>`).join('');}
+$('addm').onclick=()=>{M.push({d:$('md').value,c:$('mc').value||'Client',z:$('mz').value,t:$('mt').value,u:+$('mu').value});save('fmt_m',M);drawM();brief();};
+$('copy').onclick=()=>{const t=`${$('mc').value||'Client'} x us: ${$('mt').value} ${$('mz').value} time (${toIST($('md').value,Z[$('mz').value],$('mt').value)} IST), ${$('mu').value} minutes. Agenda: goals, current workflow, next steps.`;
+ navigator.clipboard&&navigator.clipboard.writeText(t);$('warn').textContent='Copied: '+t;};
+function late(a){return a.s!=='Done'&&a.d<iso(today);}
+function drawA(){$('atab').innerHTML=A.map((a,i)=>`<tr><td>${a.a}</td><td>${a.o}</td><td>${a.d} ${late(a)?'<span class="pill no">Overdue</span>':''}</td><td><select onchange="A[${i}].s=this.value;save('fmt_a',A);drawA();brief()">${['Open','Waiting on client','Done'].map(s=>`<option ${s===a.s?'selected':''}>${s}</option>`).join('')}</select></td><td><button class="ghost" onclick="A.splice(${i},1);save('fmt_a',A);drawA();brief()">Remove</button></td></tr>`).join('');}
+$('adda').onclick=()=>{if(!$('aa').value)return;A.push({a:$('aa').value,o:$('ao').value||'Founder',d:$('ad').value,s:'Open'});save('fmt_a',A);$('aa').value='';drawA();brief();};
+function brief(){const chase=A.filter(a=>a.s!=='Done'&&a.d<=iso(today)),up=M.filter(m=>m.d>=iso(today)).sort((a,b)=>a.d<b.d?-1:1).slice(0,3);
+ $('brief').innerHTML=`<h3>Chase today (${chase.length})</h3>${chase.length?'<ul class="clean">'+chase.map(a=>`<li><b>${a.a}</b>, ${a.o}, due ${a.d}${late(a)?' (overdue)':''}</li>`).join('')+'</ul>':'<p class="note">Nothing due. Good day to get ahead.</p>'}
+ <h3>Next meetings</h3>${up.length?'<ul class="clean">'+up.map(m=>`<li>${m.c}: ${toIST(m.d,Z[m.z],m.t)} your time</li>`).join('')+'</ul>':'<p class="note">None booked.</p>'}`;}
+drawM();drawA();brief();
+
+</script>
+</body></html>

@@ -1,0 +1,154 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Admissions funnel planner</title>
+<meta name="claude:search" content="An interactive admissions funnel planner for a four-year B.Tech programme. Edit the number of started applications and the conversion rate at each stage to see projected enrolments against a seat target, which stage gives the most extra students per five-point lift, and how many applicants an A/B test needs. Includes an experiment backlog and an AI follow-up workflow. Lab-poster style with a deep blue band and magenta results.">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Red+Hat+Display:wght@600;700&family=Red+Hat+Text:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+/* VOICE: a growth analyst's working tool, clear and numerate
+   IDEA: an admissions office wall chart: the funnel as a stack of shrinking bars
+   PICTURE: the live funnel with the enrolment result large beside it
+   COLOUR and TYPE: oxford blue band, white panels, magenta for results; Red Hat Display + Red Hat Text
+   LAYOUT: title band, tool (inputs | funnel), leverage, test sizing, backlog, AI workflow */
+:root{color-scheme:light dark;--bg:light-dark(#f4f6fb,#070f26);--panel:light-dark(#fff,#0f1b3d);--ink:light-dark(#0b1f4b,#e8ecf7);--mute:light-dark(#4a5a7c,#a9b4d0);--line:light-dark(#d9dfec,#24325a);--band:#0b1f4b;--mag:#e0115f;--bar:light-dark(#2b4c9b,#5d82d6);--gate:light-dark(#9aa6c2,#4b5a82)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 "Red Hat Text",system-ui,sans-serif;overflow-x:clip}
+h1,h2,.big{font-family:"Red Hat Display",system-ui,sans-serif;line-height:1.05;text-wrap:balance}
+h2{font-size:26px;margin:0 0 6px}.band{padding:clamp(28px,4vw,56px) max(5vw,16px)}.wrap{max-width:1240px;margin:0 auto}
+.note{font-size:13px;color:var(--mute)}.panel{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:20px}
+input,select{font:16px "Red Hat Text",sans-serif;color:var(--ink);background:var(--panel);border:1px solid var(--line);border-radius:8px;padding:8px 10px;min-height:44px;width:100%}
+input:focus-visible,button:focus-visible{outline:3px solid var(--mag);outline-offset:2px}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<div style="background:#0b1f4b;padding:10px 5vw"><a href="../../index.html" style="color:#fff;font:600 15px system-ui;text-decoration:none">← Surabhi H N · Product portfolio</a></div>
+
+<style>
+.top{background:var(--band);color:#fff}.top h1{font-size:clamp(32px,4.5vw,48px);margin:0 0 10px}.top p{max-width:70ch;margin:0;color:#cfd8ee}
+.top .note{color:#9fb0d6;margin-top:10px}
+</style>
+<header class="band top"><div class="wrap">
+<h1>Where should the next admissions bet go?</h1>
+<p>A working funnel model for a new private tech university’s B.Tech admissions: apply, take the entrance test, interview, get an offer, block a seat, enrol. Change any number and every result below updates.</p>
+<p class="note">Sample numbers, not real university data: replace them with real stage counts to use this for planning. Built by Surabhi H N.</p>
+</div></header>
+
+<style>
+.tool{display:grid;grid-template-columns:minmax(0,340px) minmax(0,1fr);gap:20px;align-items:start}
+.inp label{display:grid;grid-template-columns:minmax(0,1fr) 92px;gap:10px;align-items:center;font-size:15px;padding:5px 0}
+.inp .gate{color:var(--mute)}.res{display:flex;gap:28px;flex-wrap:wrap;align-items:flex-end;margin-bottom:16px}
+.big{font-size:clamp(44px,6vw,64px);color:var(--mag);font-weight:700}.res .lab{font-size:14px;color:var(--mute)}
+.row{display:grid;grid-template-columns:minmax(0,170px) minmax(0,1fr) 72px;gap:10px;align-items:center;padding:4px 0;font-size:15px}
+.track{height:26px;background:light-dark(#eef1f8,#14224a);border-radius:6px;overflow:hidden}
+.fill{height:100%;background:var(--bar);border-radius:6px;transition:width .4s}.fill.g{background:var(--gate)}
+.num{text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}
+@media(max-width:760px){.tool{grid-template-columns:minmax(0,1fr)}.row{grid-template-columns:minmax(0,120px) minmax(0,1fr) 64px;font-size:14px}}
+</style>
+<section class="band"><div class="wrap tool">
+<div class="panel inp" id="inputs">
+<label>Started applications<input id="top" type="number" min="0" step="100" value="20000"></label>
+<label>Seat target<input id="target" type="number" min="0" step="10" value="400"></label>
+<div class="note" style="margin:8px 0 4px">Conversion from the previous stage (%). Grey = quality gates.</div>
+<div id="rates"></div>
+</div>
+<div class="panel">
+<div class="res">
+<div><div class="big" id="enrol">0</div><div class="lab">projected enrolments</div></div>
+<div><div class="big" id="gap" style="font-size:clamp(28px,3.5vw,38px)">0</div><div class="lab" id="gaplab">vs seat target</div></div>
+<div><div class="big" style="font-size:clamp(28px,3.5vw,38px);color:var(--ink)" id="overall">0%</div><div class="lab">start to enrol</div></div>
+</div>
+<div id="funnel" aria-label="Funnel bars"></div>
+</div>
+</div></section>
+
+<style>.two{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:20px}@media(max-width:860px){.two{grid-template-columns:minmax(0,1fr)}}
+.lev .row{grid-template-columns:minmax(0,170px) minmax(0,1fr) 92px}.calc{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}.calc label{font-size:14px;color:var(--mute)}</style>
+<section class="band" style="padding-top:0"><div class="wrap two">
+<div class="panel lev">
+<h2>Five more points at one stage adds…</h2>
+<p class="note" style="margin-top:0">Extra enrolments if that stage converts 5 points better and nothing else changes. Lifts multiply through the funnel, so the weakest controllable stage usually wins. Quality gates are shown but are not growth levers: lowering the bar is not growth.</p>
+<div id="lever"></div>
+</div>
+<div class="panel">
+<h2>How big must a test be?</h2>
+<p class="note" style="margin-top:0">Applicants needed per group to detect a lift (two-sided, 95% confidence, 80% power), and how long it takes to collect them.</p>
+<div class="calc">
+<label>Stage<select id="cstage"></select></label>
+<label>Lift to detect (points)<input id="clift" type="number" min="0.5" step="0.5" value="5"></label>
+<label>Applicants reaching this stage per day<input id="cday" type="number" min="1" step="10" value="250"></label>
+<label>Days until the deadline<input id="cdays" type="number" min="1" step="1" value="26"></label>
+</div>
+<div class="res" style="margin:16px 0 0"><div><div class="big" id="cn" style="font-size:clamp(34px,4.5vw,48px)">0</div><div class="lab">per group</div></div>
+<div><div class="big" id="cd" style="font-size:clamp(34px,4.5vw,48px);color:var(--ink)">0</div><div class="lab">days to run</div></div></div>
+<p id="cverdict" style="margin:8px 0 0;font-weight:600"></p>
+</div>
+</div></section>
+
+<style>.cards{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:20px}@media(max-width:900px){.cards{grid-template-columns:minmax(0,1fr)}}
+.card h3{font:700 19px/1.2 "Red Hat Display",sans-serif;margin:0 0 8px}.card dl{margin:0;font-size:15px}.card dt{font-weight:600;margin-top:8px}.card dd{margin:0;color:var(--mute)}</style>
+<section class="band" style="padding-top:0"><div class="wrap">
+<h2>Three bets I would test first</h2>
+<p class="note" style="margin-top:0">Each is cheap, measured on a stage the university controls, and has a read-out rule set before the test starts.</p>
+<div class="cards" id="cards"></div>
+</div></section>
+
+<style>.flow{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px;counter-reset:s}@media(max-width:860px){.flow{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}}@media(max-width:520px){.flow{grid-template-columns:minmax(0,1fr)}}
+.step{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:16px}.step b{display:block;font-family:"Red Hat Display",sans-serif;font-size:17px;margin-bottom:4px}.step span{font-size:15px;color:var(--mute)}</style>
+<section class="band" style="padding-top:0"><div class="wrap">
+<h2>An AI workflow for the leak between applying and the entrance test</h2>
+<p class="note" style="margin-top:0">Applications close the day before the test, so every applicant who never sits the entrance test is lost in a few weeks. This is the system I would build with an LLM and the CRM, then hand to the team.</p>
+<div class="flow">
+<div class="step"><b>1. Spot</b><span>Every morning, pull applicants who registered but have not booked a slot, practised or opened the last message.</span></div>
+<div class="step"><b>2. Sort</b><span>An LLM reads each applicant’s form and enquiries and tags the blocker: unsure of eligibility, fee worry, parent not convinced, or just busy.</span></div>
+<div class="step"><b>3. Nudge</b><span>It drafts a short WhatsApp or email for that blocker (a mock test, a scholarship note, a current student’s story) for a counsellor to approve in one click.</span></div>
+<div class="step"><b>4. Learn</b><span>Log replies and test attendance by blocker and message; keep a holdout group so the lift is measured, not assumed.</span></div>
+</div>
+</div></section>
+
+<footer class="band note" style="padding-top:0"><div class="wrap">Method: enrolments = started applications × each stage’s conversion. Sample size uses the standard two-proportion formula. All starting numbers are illustrative assumptions, not real figures.</div></footer>
+
+<script>
+{
+const S=[
+ {k:'app',n:'Completed application',r:60},{k:'test',n:'Sat the entrance test',r:55},{k:'pass',n:'Cleared the entrance test',r:35,g:1},
+ {k:'int',n:'Attended interview',r:80},{k:'off',n:'Got an offer',r:50,g:1},{k:'seat',n:'Blocked a seat (fee)',r:45},{k:'enr',n:'Enrolled',r:90}];
+const $=id=>document.getElementById(id);
+const fmt=x=>Math.round(x).toLocaleString('en-IN');
+$('rates').innerHTML=S.map(s=>`<label class="${s.g?'gate':''}">${s.n}<input type="number" id="r_${s.k}" min="1" max="100" step="1" value="${s.r}"></label>`).join('');
+$('cstage').innerHTML=S.filter(s=>!s.g).map(s=>`<option value="${s.k}">${s.n}</option>`).join('');
+$('cstage').value='test';
+function rates(){return S.map(s=>Math.min(100,Math.max(0.1,+$('r_'+s.k).value||0.1))/100)}
+function run(top,r){const c=[top];r.forEach(x=>c.push(c[c.length-1]*x));return c}
+function nsize(p,d){const p2=Math.min(.999,p+d),pb=(p+p2)/2,za=1.959964,zb=0.841621;
+ return Math.ceil((za*Math.sqrt(2*pb*(1-pb))+zb*Math.sqrt(p*(1-p)+p2*(1-p2)))**2/(d*d))}
+function draw(){
+ const top=Math.max(0,+$('top').value||0),tgt=Math.max(0,+$('target').value||0),r=rates(),c=run(top,r),e=c[c.length-1];
+ $('enrol').textContent=fmt(e);const g=e-tgt;$('gap').textContent=(g>=0?'+':'−')+fmt(Math.abs(g));
+ $('gaplab').textContent=g>=0?'seats over target':'seats short of target';$('gap').style.color=g>=0?'var(--bar)':'var(--mag)';
+ $('overall').textContent=(top?100*e/top:0).toFixed(1)+'%';
+ const labels=['Started applications',...S.map(s=>s.n)];
+ $('funnel').innerHTML=c.map((v,i)=>`<div class="row"><span>${labels[i]}</span><div class="track"><div class="fill ${i&&S[i-1].g?'g':''}" style="width:${top?Math.max(0.5,100*v/top):0}%"></div></div><span class="num">${fmt(v)}</span></div>`).join('');
+ const lev=S.map((s,i)=>{const r2=r.slice();r2[i]=Math.min(1,r2[i]+.05);return{s,add:run(top,r2).at(-1)-e}});
+ const max=Math.max(...lev.map(l=>l.add),1);
+ $('lever').innerHTML=lev.slice().sort((a,b)=>b.add-a.add).map(l=>`<div class="row"><span>${l.s.n}${l.s.g?' (gate)':''}</span><div class="track"><div class="fill ${l.s.g?'g':''}" style="width:${100*l.add/max}%"></div></div><span class="num">+${fmt(l.add)}</span></div>`).join('');
+ const k=$('cstage').value,i=S.findIndex(s=>s.k===k),p=r[i],d=Math.max(.005,(+$('clift').value||5)/100);
+ const n=nsize(p,d),days=Math.ceil(2*n/Math.max(1,+$('cday').value||1)),left=+$('cdays').value||0;
+ $('cn').textContent=fmt(n);$('cd').textContent=fmt(days);
+ $('cverdict').textContent=days<=left?`Fits: it can read out ${left-days} day${left-days===1?'':'s'} before the deadline.`:`Too slow for this cycle: test a bigger lift, pool stages, or run it next cycle.`;
+ $('cverdict').style.color=days<=left?'var(--bar)':'var(--mag)';
+}
+const E=[
+ {t:'Get more applicants to sit the entrance test',h:'Applicants who take a free mock test and get a reminder sequence (applicant and parent) are more likely to show up on test day.',x:'Random half of new applicants get the mock test link and three reminders at 7 days, 1 day and 2 hours; the rest get today’s messages.',m:'Share of applicants who sit the entrance test.',gr:'Unsubscribes and complaints.',ro:'Scale if the lift is at least 3 points and the confidence interval clears zero; otherwise stop and log it.'},
+ {t:'Turn more offers into blocked seats',h:'A call from a current student within 24 hours of an offer answers the real questions (internships, campus life) and lifts seat blocking.',x:'Half of offer holders get a student call; the rest get the standard offer email and counsellor follow-up.',m:'Seat-block fee paid before the deadline.',gr:'Later refund requests.',ro:'Scale if seat blocking rises by 4 points or more; check refunds a month later before calling it a win.'},
+ {t:'Buy completed applications, not leads',h:'Ads that show real outcomes (paid internships, named companies) bring fewer but better leads, lowering the cost per completed application.',x:'Split Meta and Google budget between outcome-led and generic creatives with the same audiences and spend.',m:'Cost per completed application (not cost per lead).',gr:'Entrance-test show-up rate of those applicants.',ro:'Move budget to the winner after two weeks if its cost per completed application is at least 15% lower.'}];
+$('cards').innerHTML=E.map(e=>`<article class="panel card"><h3>${e.t}</h3><dl><dt>Hypothesis</dt><dd>${e.h}</dd><dt>Cheap test</dt><dd>${e.x}</dd><dt>Success metric</dt><dd>${e.m}</dd><dt>Guardrail</dt><dd>${e.gr}</dd><dt>Read-out rule</dt><dd>${e.ro}</dd></dl></article>`).join('');
+document.addEventListener('input',draw);draw();
+}
+</script>
+</body>
+</html>

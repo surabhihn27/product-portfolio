@@ -1,0 +1,41 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Cutting B2B software onboarding time by 40%: a work-vs-waiting model · Surabhi H N</title>
+<meta name="description" content="For software that runs regulated pharma manufacturing, a new plant takes months to go live. I split an example go-live into time the vendor is working and time everyone is waiting, then modelled which changes actually reach a 40% cut. Switch the levers on and off.">
+<link rel="stylesheet" href="../../assets/style.css"><script src="../../assets/chart.umd.js"></script></head>
+<body>
+<header class="top"><div class="wrap"><a href="../../index.html">← Surabhi H N · Product portfolio</a><span>Working model · B2B SaaS operations</span></div></header>
+<main class="wrap">
+<section class="hero"><div class="kicker">Working model · B2B SaaS operations</div><h1>Cutting B2B software onboarding time by 40%: a work-vs-waiting model</h1><p class="lede">For software that runs regulated pharma manufacturing, a new plant takes months to go live. I split an example go-live into time the vendor is working and time everyone is waiting, then modelled which changes actually reach a 40% cut. Switch the levers on and off.</p>
+<div style="margin-top:12px"><span class="tag">Excel / Google Sheets</span><span class="tag">SQL</span><span class="tag">Process design</span><span class="tag">Operations strategy</span></div></section>
+
+<h2>Try it: switch levers on and off</h2>
+<div class="grid2">
+ <div class="panel" id="levers"></div>
+ <div class="panel"><div class="grid2"><div><div class="stat" id="nw"></div><small class="note">weeks to go live (from 15)</small></div><div><div class="stat" id="cut"></div><small class="note">reduction</small></div></div>
+ <p id="tgt" style="font-weight:600"></p><div class="chart"><canvas id="c"></canvas></div></div>
+</div>
+<h2>What the model says</h2>
+<div class="grid3"><div class="panel"><h3>No single lever gets to 40%</h3><p>Speeding up only the vendor’s own work saves about 10%. Cutting waiting saves about 25%. The target needs both, plus running training in parallel.</p></div>
+<div class="panel"><h3>The biggest levers sit with the customer</h3><p>So part of the fix happens at sales and kickoff: agree review turnaround, named owners and validation scope before the contract is signed.</p></div>
+<div class="panel"><h3>Guardrail</h3><p>Speed can’t cost quality. Track deviations in the first 30 days after go-live, and keep full testing for high-risk functions (data integrity, e-signatures).</p></div></div>
+<h2>How I’d run it in real life</h2>
+<div class="panel"><p><b>Week 1:</b> replace the example with real stage dates from the last 10–15 go-lives (median days and waiting share per stage, in SQL), and interview implementation leads and customer QA heads. <b>Weeks 3–10:</b> pilot the levers on the next three go-lives. <b>Weeks 11–12:</b> turn what worked into the kickoff checklist, SOPs and a dashboard. The Excel version of this model and a go-live tracker are in the repo.</p></div>
+
+</main>
+<footer><div class="wrap">Built by Surabhi H N · <a href="https://github.com/surabhihn27/product-portfolio/tree/main/projects/onboarding-time-model">Source and README</a></div></footer>
+<script>
+const css = n => getComputedStyle(document.body).getPropertyValue(n).trim();
+if (window.Chart) { Chart.defaults.font.family = 'system-ui, sans-serif'; Chart.defaults.color = '#6b7280'; Chart.defaults.borderColor = 'rgba(128,128,128,0.18)'; Chart.defaults.maintainAspectRatio = false; }
+
+const S=[["Kickoff and document collection",0.5,1.5,"Pre-kickoff checklist; a named customer owner for each document",0,0.67,0],["Batch record and SOP digitisation",1.5,0.5,"AI digitisation of paper batch records; templates by dosage form",0.5,0,0],["Configuration and customer QA review",1.0,2.0,"Joint live review sessions instead of email rounds; 3-day review turnaround agreed at kickoff",0,0.6,0],["Validation (IQ/OQ/PQ)",2.0,2.0,"Vendor validation package; risk-based testing (FDA Computer Software Assurance)",0.4,0.5,0],["Training and user acceptance testing",1.5,0.5,"Train super-users while validation runs, so it leaves the critical path",0,0,1.5],["Go-live to first batch released",1.0,1.0,"Hypercare playbook: on-site support for the first batches",0,0.5,0]];const $=id=>document.getElementById(id);
+$('levers').innerHTML='<h3>Stages and levers (illustrative weeks)</h3>'+S.map((s,i)=>`<label style="display:flex;gap:8px;align-items:flex-start;color:inherit"><input type="checkbox" id="l${i}" checked style="margin-top:5px"><span><b>${s[0]}</b> (${s[1]+s[2]} wks, ${s[2]} waiting)<br><span class="note">${s[3]}</span></span></label>`).join('');
+let ch;function run(){let base=0,nw=0;const bw=[],ba=[],nwk=[],na=[];S.forEach((s,i)=>{const on=$('l'+i).checked?1:0;const w=s[1]*(1-s[4]*on),a=s[2]*(1-s[5]*on);let crit=Math.max(0,w+a-s[6]*on);
+ base+=s[1]+s[2];nw+=crit;bw.push(s[1]);ba.push(s[2]);const sc=(w+a)?crit/(w+a):0;nwk.push(w*sc);na.push(a*sc);});
+ $('nw').textContent=nw.toFixed(1);const c=1-nw/base;$('cut').textContent=Math.round(100*c)+'%';
+ $('tgt').innerHTML=c>=0.4?'<span class="pill ok">Meets the 40% target</span>':'<span class="pill no">Short of the 40% target</span>';
+ if(ch)ch.destroy();ch=new Chart($('c'),{type:'bar',data:{labels:S.map(s=>s[0].split(' ')[0]+' '+(s[0].split(' ')[1]||'')),datasets:[{label:'Baseline work',data:bw,backgroundColor:'#9db7e0',stack:'b'},{label:'Baseline waiting',data:ba,backgroundColor:'#f0b67f',stack:'b'},{label:'New work',data:nwk,backgroundColor:'#1f6feb',stack:'n'},{label:'New waiting',data:na,backgroundColor:'#d1242f',stack:'n'}]},options:{scales:{x:{stacked:true},y:{stacked:true,title:{display:true,text:'Weeks'}}}}});}
+S.forEach((s,i)=>$('l'+i).addEventListener('change',run));run();
+
+</script>
+</body></html>
