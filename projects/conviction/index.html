@@ -44,6 +44,9 @@ pre,.scroll{overflow-x:auto}
 .chips{display:flex;gap:6px;flex-wrap:wrap;margin-top:10px}
 .chips button{min-height:32px;padding:0 10px;font-size:13px;background:#2a2a2a;border:0;color:#fff;font-weight:500}
 #mode{font-size:13px;margin-top:12px;color:#d9d9d9}
+.live{display:flex;align-items:center;justify-content:center;min-height:48px;margin-top:12px;border-radius:6px;background:#fff;color:#111;font-weight:700;text-decoration:none;font-size:17px}
+.live:hover{background:var(--red)}
+.livenote{font-size:13px;color:#d9d9d9;margin-top:6px}
 @media(max-width:860px){.hero .wrap{grid-template-columns:minmax(0,1fr)}}
 </style>
 <div style="background:#111;padding:10px clamp(16px,4vw,40px)"><a href="../../index.html" style="color:#fff;font:600 15px system-ui;text-decoration:none">← Surabhi H N · Product portfolio</a></div>
@@ -57,6 +60,8 @@ pre,.scroll{overflow-x:auto}
   <label for="theme">Consumer theme to source</label>
   <input id="theme" autocomplete="off" value="AI-native consumer apps for Indian households, learners and wellbeing">
   <div class="row"><button type="submit" id="go">Source startups</button><button type="button" class="alt" id="demo">Show saved run</button></div>
+  <a class="live" href="https://claude.ai/artifact/2Q5eiAJPC4NBZPixothNuU" target="_blank" rel="noopener">Try it live in Claude →</a>
+  <div class="livenote">This page shows a saved run. The live version runs real web searches; it opens on claude.ai and needs you to be signed in to Claude.</div>
   <div class="chips" id="chips"></div>
   <div id="mode"></div>
  </form>
@@ -197,7 +202,7 @@ Return JSON only: {"verdict":"one sentence investment call with the condition th
 const MEMO_PROMPT=(c,dd)=>`Write a one-page investment memo (about 300 words, plain text, no markdown symbols) for "${c.name}", for a consumer VC partnership in India. Start with a title line, then a line "Draft investment memo · Consumer · ${new Date().toLocaleDateString('en-GB',{day:'numeric',month:'short',year:'numeric'})} · prepared with an AI analyst; every claim to be verified in diligence". Then: Recommendation (one line), The company, Why it could be big, Why it might not, What would have to be true, Next steps. Use only these facts:\n${JSON.stringify({company:c,diligence:dd})}`;
 const EMAIL_PROMPT=(c,dd)=>`Write a short, warm cold email (under 130 words, plain text, start with "Subject:") from an early-stage investor to the founders of "${c.name}". Show one specific, genuine insight about their product, ask one sharp question from this diligence, and propose a short call. No flattery, no buzzwords. Facts: ${JSON.stringify({what:c.what,founders:c.founders,questions:dd.sections.find(s=>/Questions/.test(s[0]))?.[1]})}. Sign off as "Surabhi".`;
 
-async function runSource(e){e&&e.preventDefault();const t=$('theme').value.trim();if(!t)return;if(!sample){loadSaved();status('st1','Live search runs when this page is opened in Claude. Showing the saved run instead.');return;}
+async function runSource(e){e&&e.preventDefault();const t=$('theme').value.trim();if(!t)return;if(!sample){loadSaved();status('st1','This copy shows a saved run. For a live search, use “Try it live in Claude” at the top.');return;}
  $('go').disabled=true;S={companies:[],sel:null,dd:null,memo:'',email:'',live:true,theme:t};drawList();drawSide();drawDd();drawDocs();status('st1','Searching the web and scoring… about a minute',true);
  try{const r=await sample.json(SRC_PROMPT(t),{webSearch:true,modelTier:'default'});S.companies=(r?.companies||[]).filter(c=>c&&c.name);$('s1note').textContent=`Live run · theme: “${t}” · ${new Date().toLocaleString()}. Scores are the model’s first pass: check the reasons.`;status('st1',S.companies.length?'':'No companies found. Try a broader theme.');drawList();}
  catch(err){status('st1',err?.code==='rate_limited'?'Rate limited: wait a minute and try again.':'The search failed: '+(err?.message||'unknown error'));}
@@ -218,8 +223,8 @@ $('askf').addEventListener('submit',runSource);$('demo').onclick=loadSaved;$('ru
 drawWeights();loadSaved();
 $('mode').textContent='Showing a saved run. Checking for live mode…';
 (async()=>{try{sample=window.claude?.use?await window.claude.use('sample'):null;}catch(e){sample=null;}
- $('mode').textContent=sample?'Live mode: “Source startups” searches the web now.':'Saved-run mode: open this page in Claude for live web search.';})();
-setTimeout(()=>{if(!sample&&$('mode').textContent.startsWith('Showing'))$('mode').textContent='Saved-run mode: open this page in Claude for live web search.';},4000);
+ $('mode').textContent=sample?'Live mode: “Source startups” searches the web now.':'Saved-run mode. Use “Try it live in Claude” above for real web search.';})();
+setTimeout(()=>{if(!sample&&$('mode').textContent.startsWith('Showing'))$('mode').textContent='Saved-run mode. Use “Try it live in Claude” above for real web search.';},4000);
 }
 </script>
 </body>

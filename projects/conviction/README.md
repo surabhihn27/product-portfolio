@@ -1,6 +1,8 @@
 # Conviction: an AI analyst for consumer investing
 
-**Demo (saved run):** https://surabhihn27.github.io/product-portfolio/projects/conviction/
+**Try it live (real web search, needs a Claude sign-in):** https://claude.ai/artifact/2Q5eiAJPC4NBZPixothNuU
+
+**Saved-run demo (works for anyone):** https://surabhihn27.github.io/product-portfolio/projects/conviction/
 
 Give it a consumer theme. It searches the web for young Indian startups that fit, scores each on six consumer questions with a one-line reason per score, lets you re-weight the rubric to your own thesis, runs first-pass diligence on the company you pick, and drafts a one-page investment memo and a cold email to the founder, with sources.
 

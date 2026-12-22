@@ -2,6 +2,8 @@
 
 **Live site:** https://surabhihn27.github.io/product-portfolio/
 
+**Featured:** Conviction, an AI analyst for consumer investing. [Saved-run demo](https://surabhihn27.github.io/product-portfolio/projects/conviction/) · [Try it live in Claude](https://claude.ai/artifact/2Q5eiAJPC4NBZPixothNuU) (real web search; needs a Claude sign-in)
+
 Working prototypes, data analyses and product work. Every project runs in the browser; each folder has its own README, and code where there is code.
 
 | Project | Type | Skills | Demo |
