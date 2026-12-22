@@ -6,6 +6,7 @@ Working prototypes, data analyses and product work. Every project runs in the br
 
 | Project | Type | Skills | Demo |
 |---|---|---|---|
+| [Conviction: an AI analyst for consumer investing](projects/conviction/) | Featured: an AI application | AI agent · Web search · Investing | [Live demo](https://surabhihn27.github.io/product-portfolio/projects/conviction/) |
 | [Catching account-takeover fraud in mobile money](projects/fraud-takeover-rules/) | Data analysis | SQL · Python · Fintech | [Live demo](https://surabhihn27.github.io/product-portfolio/projects/fraud-takeover-rules/) |
 | [Do late deliveries cost a marketplace its customers?](projects/late-deliveries-and-loyalty/) | Data analysis | SQL · Python · Statistics | [Live demo](https://surabhihn27.github.io/product-portfolio/projects/late-deliveries-and-loyalty/) |
 | [Where will jobs outrun workers?](projects/jobs-vs-workers-forecast/) | Data analysis | SQL · Forecasting · Python | [Live demo](https://surabhihn27.github.io/product-portfolio/projects/jobs-vs-workers-forecast/) |

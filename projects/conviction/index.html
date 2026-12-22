@@ -1,0 +1,226 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Conviction: an AI analyst for consumer investing</title>
+<meta name="claude:search" content="An AI analyst for early-stage consumer investing. Type a theme and it sources young startups from the web, scores them on a consumer rubric with adjustable weights, runs diligence on one, and drafts an investment memo and a founder email with sources. Bold report-cover style in black, white and vermilion.">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Sofia+Sans+Condensed:wght@800&family=Instrument+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#120d0b);--ink:light-dark(#111111,#f3efec);--mute:light-dark(#5c5c5c,#b3aaa5);--line:light-dark(#e4e4e4,#2e2522);--panel:light-dark(#f6f6f6,#1c1513);--red:#ff4a1c;--redink:light-dark(#c8300a,#ff7a55)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 "Instrument Sans",system-ui,sans-serif;overflow-x:clip}
+h1,h2,.big{font-family:"Sofia Sans Condensed",system-ui,sans-serif;font-weight:800;line-height:1.05;margin:0}
+h2{font-size:clamp(28px,4vw,40px);margin-bottom:10px}
+h3{font-size:17px;margin:0 0 4px}
+.wrap{max-width:1240px;margin:0 auto;padding:0 clamp(16px,4vw,40px)}
+.note{font-size:14px;color:var(--mute)}
+button,input,select,textarea{font:inherit;color:inherit}
+button{font-weight:600;min-height:44px;padding:0 18px;border-radius:6px;border:2px solid var(--ink);background:var(--ink);color:var(--bg);cursor:pointer}
+button.alt{background:transparent;color:var(--ink)}
+button:disabled{opacity:.4;cursor:wait}
+button:focus-visible,input:focus-visible,select:focus-visible{outline:3px solid var(--red);outline-offset:2px}
+a{color:var(--redink)}
+pre,.scroll{overflow-x:auto}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+
+<style>
+.hero{background:var(--red);color:#111;position:relative;overflow:hidden}
+.hero .wrap{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,1fr);gap:32px;padding-top:48px;padding-bottom:48px;align-items:end}
+.hero h1{font-size:clamp(52px,8vw,96px);letter-spacing:-.01em}
+.hero p{font-size:19px;max-width:46ch;margin:14px 0 0}
+.hero .by{font-size:14px;margin-top:18px;opacity:.85}
+.ask{background:#111;color:#fff;border-radius:10px;padding:20px}
+.ask label{font-size:14px;color:#d9d9d9}
+.ask input{width:100%;min-height:48px;margin:6px 0 12px;padding:0 12px;border-radius:6px;border:0;font-size:16px;background:#fff;color:#111}
+.ask .row{display:flex;gap:8px;flex-wrap:wrap}
+.ask button{background:var(--red);border-color:var(--red);color:#111}
+.ask button.alt{background:transparent;border-color:#fff;color:#fff}
+.chips{display:flex;gap:6px;flex-wrap:wrap;margin-top:10px}
+.chips button{min-height:32px;padding:0 10px;font-size:13px;background:#2a2a2a;border:0;color:#fff;font-weight:500}
+#mode{font-size:13px;margin-top:12px;color:#d9d9d9}
+@media(max-width:860px){.hero .wrap{grid-template-columns:minmax(0,1fr)}}
+</style>
+<div style="background:#111;padding:10px clamp(16px,4vw,40px)"><a href="../../index.html" style="color:#fff;font:600 15px system-ui;text-decoration:none">← Surabhi H N · Product portfolio</a></div>
+<header class="hero"><div class="wrap">
+ <div>
+  <h1>Conviction</h1>
+  <p>An AI analyst for consumer investing. Give it a theme; it finds young startups on the web, scores them, digs into one and drafts the memo, with sources for every claim.</p>
+  <div class="by">Built by Surabhi H N</div>
+ </div>
+ <form class="ask" id="askf">
+  <label for="theme">Consumer theme to source</label>
+  <input id="theme" autocomplete="off" value="AI-native consumer apps for Indian households, learners and wellbeing">
+  <div class="row"><button type="submit" id="go">Source startups</button><button type="button" class="alt" id="demo">Show saved run</button></div>
+  <div class="chips" id="chips"></div>
+  <div id="mode"></div>
+ </form>
+</div></header>
+
+<style>
+.stage{padding:40px 0;border-bottom:1px solid var(--line)}
+.status{display:flex;align-items:center;gap:10px;font-weight:600;min-height:28px}
+.dot{width:10px;height:10px;border-radius:50%;background:var(--red);animation:p 1s infinite alternate}
+@keyframes p{to{opacity:.2}}
+.board{display:grid;grid-template-columns:minmax(0,280px) minmax(0,1fr);gap:28px;margin-top:16px}
+.weights label{display:block;font-size:14px;margin-top:10px}
+.weights input[type=range]{width:100%;accent-color:var(--red)}
+.weights .chk{display:flex;gap:8px;align-items:center;margin-top:14px}
+.list{display:grid;gap:10px}
+.co{display:grid;grid-template-columns:40px minmax(0,1fr) 120px;gap:14px;align-items:start;padding:14px;border:1px solid var(--line);border-radius:10px;background:var(--panel);cursor:pointer;text-align:left;color:inherit;font-weight:400;min-height:auto}
+.co:hover,.co.sel{border-color:var(--red)}
+.co .rank{font-family:"Sofia Sans Condensed";font-size:30px;line-height:1}
+.co .nm{font-weight:700;font-size:17px}
+.co .meta{font-size:13px;color:var(--mute)}
+.co .sc{text-align:right}
+.co .sc b{font-family:"Sofia Sans Condensed";font-size:30px;line-height:1}
+.bars{display:grid;grid-template-columns:repeat(6,1fr);gap:3px;margin-top:6px}
+.bars i{display:block;height:6px;border-radius:2px;background:var(--line)}
+.bars i span{display:block;height:100%;background:var(--red);border-radius:2px}
+.flag{display:inline-block;font-size:12px;font-weight:700;padding:1px 8px;border-radius:999px;background:#111;color:#fff;margin-left:6px}
+@media(max-width:860px){.board{grid-template-columns:minmax(0,1fr)}.co{grid-template-columns:30px minmax(0,1fr) 80px}}
+</style>
+<section class="stage" id="s1"><div class="wrap">
+ <h2>1. Sourced and scored</h2>
+ <p class="note" id="s1note">Scores are 1 to 5 on six consumer questions. Change the weights to your own thesis and the ranking updates. Click a company to dig in.</p>
+ <div class="status" id="st1"></div>
+ <div class="board">
+  <div class="weights" id="weights"></div>
+  <div class="list" id="list"></div>
+ </div>
+</div></section>
+
+<style>
+.dd{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,340px);gap:28px;margin-top:12px}
+.verdict{background:#111;color:#fff;border-radius:10px;padding:18px;font-size:17px}
+.verdict b{color:var(--red)}
+.sec{padding:14px 0;border-bottom:1px solid var(--line)}
+.sec p{margin:0}
+.side{display:grid;gap:12px;align-content:start}
+.why{font-size:14px}
+.why div{padding:6px 0;border-bottom:1px solid var(--line)}
+.src a{display:block;font-size:14px;padding:3px 0}
+@media(max-width:860px){.dd{grid-template-columns:minmax(0,1fr)}}
+</style>
+<section class="stage" id="s2"><div class="wrap">
+ <h2 id="ddh">2. Diligence</h2>
+ <div class="status" id="st2"></div>
+ <div class="dd"><div id="dd"></div><aside class="side" id="ddside"></aside></div>
+ <div style="margin-top:16px;display:flex;gap:8px;flex-wrap:wrap"><button id="runDd">Run diligence on the selected company</button></div>
+</div></section>
+
+<style>
+.docs{display:grid;grid-template-columns:minmax(0,1.4fr) minmax(0,1fr);gap:24px;margin-top:12px}
+.doc{border:2px solid var(--ink);border-radius:10px;padding:20px;white-space:pre-wrap;font-size:15px;line-height:1.6;min-height:200px;background:var(--bg)}
+.doc .h{font-weight:700}
+.dochead{display:flex;justify-content:space-between;align-items:center;gap:8px;margin-bottom:8px}
+.dochead button{min-height:36px;padding:0 12px;font-size:14px}
+@media(max-width:860px){.docs{grid-template-columns:minmax(0,1fr)}}
+</style>
+<section class="stage" id="s3"><div class="wrap">
+ <h2>3. Memo and founder email</h2>
+ <div class="status" id="st3"></div>
+ <div class="docs">
+  <div><div class="dochead"><h3>Investment memo</h3><button class="alt" data-copy="memo">Copy</button></div><div class="doc" id="memo"></div></div>
+  <div><div class="dochead"><h3>Cold email to the founder</h3><button class="alt" data-copy="email">Copy</button></div><div class="doc" id="email"></div></div>
+ </div>
+ <div style="margin-top:16px;display:flex;gap:8px;flex-wrap:wrap"><button id="runMemo">Draft memo and email</button></div>
+</div></section>
+
+<style>
+.how{background:#111;color:#f3efec;padding:48px 0}
+.how h2{color:#fff}
+.how .grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:24px;margin-top:16px}
+.how h3{color:var(--red)}
+.how p{margin:6px 0 0;color:#d2cbc7}
+.how a{color:var(--red)}
+@media(max-width:860px){.how .grid{grid-template-columns:minmax(0,1fr)}}
+</style>
+<section class="how"><div class="wrap">
+ <h2>The choices behind it</h2>
+ <div class="grid">
+  <div><h3>An analyst, not an oracle</h3><p>The tool does the hours of reading; the judgment stays with a person. Every score has a one-line reason you can disagree with, the weights are yours, and every claim links to its source.</p></div>
+  <div><h3>Consumer questions, not generic ones</h3><p>Six questions a consumer investor actually asks: who pays and why, what brings people back, whether AI makes it ten times better, how it spreads, what stops a copy, and why this founder.</p></div>
+  <div><h3>Live search, with a saved run</h3><p>Live mode searches the web at the moment you ask, because a two-week-old funding round matters. A saved run (researched 23 Dec 2026) keeps it useful for anyone, even without access to the model.</p></div>
+  <div><h3>Trade-off: speed over completeness</h3><p>One web-searched pass sources and scores in about a minute. It will miss companies that haven’t been written about, which is exactly why “talk to people and try products” stays in every memo’s next steps.</p></div>
+  <div><h3>Trade-off: honest uncertainty</h3><p>When coverage is thin it says so (“founders not disclosed”) instead of filling gaps. A memo that sounds confident on thin evidence is worse than no memo.</p></div>
+  <div><h3>What I’d build next</h3><p>A weekly watchlist that re-runs themes and flags new rounds, hiring spikes and app-rank jumps; and a portfolio mode that re-underwrites a company before its follow-on round.</p></div>
+ </div>
+ <p class="note" style="color:#a99f9a;margin-top:28px">The saved run uses public reporting as of 23 Dec 2026; scores are analyst judgment. Not investment advice.</p>
+</div></section>
+
+<script src="data.js"></script>
+<script>
+{
+const $=id=>document.getElementById(id);
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const safeUrl=u=>/^https:\/\//.test(u||'')?u:'';
+const K=[['pay','Who pays, and why'],['habit','What brings them back'],['ai','AI makes it 10x'],['dist','How it spreads'],['moat','What stops a copy'],['founder','Why this founder']];
+let S={companies:[],sel:null,dd:null,memo:'',email:'',live:false,theme:''};
+let W={pay:3,habit:3,ai:2,dist:2,moat:2,founder:3},hideLS=true;
+try{const w=JSON.parse(localStorage.getItem('cv_w')||'null');if(w)W=w;}catch(e){}
+let sample=null;
+['AI for Indian parents of young kids','Vernacular AI entertainment','AI-first pet care in India','AI health companions for Tier 2 cities'].forEach(t=>{const b=document.createElement('button');b.type='button';b.textContent=t;b.onclick=()=>{$('theme').value=t;};$('chips').appendChild(b);});
+
+function score(c){const tw=K.reduce((a,[k])=>a+W[k],0)||1;return K.reduce((a,[k])=>a+(+c.s?.[k]||0)*W[k],0)/tw;}
+function drawWeights(){$('weights').innerHTML='<h3>Your weights</h3>'+K.map(([k,l])=>`<label for="w_${k}">${l}: <b id="v_${k}">${W[k]}</b></label><input type="range" id="w_${k}" min="0" max="5" value="${W[k]}">`).join('')+`<label class="chk"><input type="checkbox" id="hidels" ${hideLS?'checked':''}> Hide companies Lightspeed already backs</label>`;
+ K.forEach(([k])=>$('w_'+k).addEventListener('input',e=>{W[k]=+e.target.value;$('v_'+k).textContent=W[k];try{localStorage.setItem('cv_w',JSON.stringify(W));}catch(err){}drawList();}));
+ $('hidels').addEventListener('change',e=>{hideLS=e.target.checked;drawList();});}
+function drawList(){const cs=S.companies.filter(c=>!(hideLS&&c.ls)).map(c=>({c,v:score(c)})).sort((a,b)=>b.v-a.v);
+ $('list').innerHTML=cs.length?cs.map(({c,v},i)=>`<button class="co ${S.sel===c.name?'sel':''}" data-n="${esc(c.name)}"><div class="rank">${i+1}</div><div><div class="nm">${esc(c.name)}${c.ls?'<span class="flag">Lightspeed portfolio</span>':''}</div><div>${esc(c.what)}</div><div class="meta">${esc(c.round)} · ${esc(c.city)}</div><div class="meta">Signal: ${esc(c.signal)}</div></div><div class="sc"><b>${v.toFixed(1)}</b><div class="bars">${K.map(([k,l])=>`<i title="${esc(l)}: ${+c.s?.[k]||0}"><span style="width:${20*(+c.s?.[k]||0)}%"></span></i>`).join('')}</div></div></button>`).join(''):'<p class="note">No companies yet.</p>';
+ document.querySelectorAll('.co').forEach(b=>b.onclick=()=>{S.sel=b.dataset.n;drawList();drawSide();if(S.dd&&S.dd.company!==S.sel){S.dd=null;drawDd();}$('runDd').disabled=false;location.hash='';document.getElementById('s2').scrollIntoView({behavior:'smooth'});});}
+function cur(){return S.companies.find(c=>c.name===S.sel);}
+function drawSide(){const c=cur();if(!c){$('ddside').innerHTML='<p class="note">Select a company above.</p>';return;}
+ $('ddside').innerHTML=`<div class="why"><h3>${esc(c.name)}: why each score</h3>${K.map(([k,l])=>`<div><b>${esc(l)} ${+c.s?.[k]||0}/5.</b> ${esc(c.why?.[k]||'')}</div>`).join('')}</div><div class="src"><h3>Sources</h3>${(c.src||[]).map(([t,u])=>safeUrl(u)?`<a href="${esc(safeUrl(u))}" target="_blank" rel="noopener">${esc(t)}</a>`:'').join('')||'<span class="note">None returned</span>'}</div><p class="note"><b>Founders:</b> ${esc(c.founders)}</p>`;
+ $('ddh').textContent='2. Diligence: '+c.name;}
+function drawDd(){if(!S.dd){$('dd').innerHTML='<p class="note">Run diligence to see who pays, what brings people back, competition, risks, what would have to be true and questions for the founders.</p>';return;}
+ $('dd').innerHTML=`<div class="verdict"><b>Call:</b> ${esc(S.dd.verdict)}</div>`+S.dd.sections.map(([t,p])=>`<div class="sec"><h3>${esc(t)}</h3><p>${esc(p)}</p></div>`).join('')+((S.dd.sources||[]).length?`<div class="sec src"><h3>Sources searched</h3>${S.dd.sources.map(s=>safeUrl(s.url)?`<a href="${esc(s.url)}" target="_blank" rel="noopener">${esc(s.title||s.url)}</a>`:'').join('')}</div>`:'');}
+function drawDocs(){$('memo').textContent=S.memo||'Draft the memo once diligence is done.';$('email').textContent=S.email||'';}
+function status(id,msg,busy){$(id).innerHTML=msg?`${busy?'<span class="dot"></span>':''}<span>${esc(msg)}</span>`:'';}
+document.querySelectorAll('[data-copy]').forEach(b=>b.onclick=async()=>{try{await navigator.clipboard.writeText(S[b.dataset.copy]||'');b.textContent='Copied';setTimeout(()=>b.textContent='Copy',1500);}catch(e){b.textContent='Select and copy';}});
+
+function loadSaved(){const d=window.SAVED;S={companies:d.companies,sel:d.diligence.company,dd:{company:d.diligence.company,verdict:d.diligence.verdict,sections:d.diligence.sections},memo:d.memo,email:d.email,live:false,theme:d.theme};
+ $('theme').value=d.theme;$('s1note').textContent=`Saved run · theme: “${d.theme}” · researched ${d.date} from public reporting. Change the weights and the ranking updates; click a company to see why.`;
+ drawList();drawSide();drawDd();drawDocs();status('st1','');}
+
+const SRC_PROMPT=t=>`You are a venture analyst at a consumer-focused VC in India. Today is ${new Date().toDateString()}.
+Search the web for 8 early-stage (pre-seed to Series A) consumer startups in India that fit this theme: "${t}". Prefer companies that raised or launched in the last 18 months. Use only what you find in sources; if a fact is not reported, write "Not disclosed".
+For each, score 1-5 on: pay (who pays and why), habit (what brings users back), ai (does AI make it 10x better, not a wrapper), dist (distribution edge), moat (what stops a copy), founder (founder-market fit), with one short plain sentence of evidence for each score. Set ls true only if a Lightspeed fund has invested.
+Return JSON only: {"companies":[{"name":"","city":"","what":"one sentence","founders":"","round":"latest round, amount, date, lead investors","signal":"one recent signal","ls":false,"s":{"pay":0,"habit":0,"ai":0,"dist":0,"moat":0,"founder":0},"why":{"pay":"","habit":"","ai":"","dist":"","moat":"","founder":""},"src":[["source title","https://..."]]}]}`;
+const DD_PROMPT=c=>`You are a consumer investor doing first-pass diligence on the Indian startup "${c.name}" (${c.what}). Search the web for current reporting. Write plainly, cite only what sources support, and say "unknown" where coverage is thin.
+Return JSON only: {"verdict":"one sentence investment call with the condition that would change it","sections":[["What it is",""],["Who pays, and why",""],["What makes people come back",""],["Why now",""],["Competition",""],["What could be defensible",""],["Risks",""],["What would have to be true",""],["Questions for the founders",""],["How I would test it myself",""]],"sources":[{"title":"","url":"https://..."}]}`;
+const MEMO_PROMPT=(c,dd)=>`Write a one-page investment memo (about 300 words, plain text, no markdown symbols) for "${c.name}", for a consumer VC partnership in India. Start with a title line, then a line "Draft investment memo · Consumer · ${new Date().toLocaleDateString('en-GB',{day:'numeric',month:'short',year:'numeric'})} · prepared with an AI analyst; every claim to be verified in diligence". Then: Recommendation (one line), The company, Why it could be big, Why it might not, What would have to be true, Next steps. Use only these facts:\n${JSON.stringify({company:c,diligence:dd})}`;
+const EMAIL_PROMPT=(c,dd)=>`Write a short, warm cold email (under 130 words, plain text, start with "Subject:") from an early-stage investor to the founders of "${c.name}". Show one specific, genuine insight about their product, ask one sharp question from this diligence, and propose a short call. No flattery, no buzzwords. Facts: ${JSON.stringify({what:c.what,founders:c.founders,questions:dd.sections.find(s=>/Questions/.test(s[0]))?.[1]})}. Sign off as "Surabhi".`;
+
+async function runSource(e){e&&e.preventDefault();const t=$('theme').value.trim();if(!t)return;if(!sample){loadSaved();status('st1','Live search runs when this page is opened in Claude. Showing the saved run instead.');return;}
+ $('go').disabled=true;S={companies:[],sel:null,dd:null,memo:'',email:'',live:true,theme:t};drawList();drawSide();drawDd();drawDocs();status('st1','Searching the web and scoring… about a minute',true);
+ try{const r=await sample.json(SRC_PROMPT(t),{webSearch:true,modelTier:'default'});S.companies=(r?.companies||[]).filter(c=>c&&c.name);$('s1note').textContent=`Live run · theme: “${t}” · ${new Date().toLocaleString()}. Scores are the model’s first pass: check the reasons.`;status('st1',S.companies.length?'':'No companies found. Try a broader theme.');drawList();}
+ catch(err){status('st1',err?.code==='rate_limited'?'Rate limited: wait a minute and try again.':'The search failed: '+(err?.message||'unknown error'));}
+ $('go').disabled=false;}
+async function runDd(){const c=cur();if(!c)return;if(!sample||!S.live){if(S.dd)return;status('st2','Live diligence runs when this page is opened in Claude.');return;}
+ $('runDd').disabled=true;status('st2','Reading recent coverage of '+c.name+'…',true);
+ try{const r=await sample.json(DD_PROMPT(c),{webSearch:true,modelTier:'default'});S.dd={company:c.name,verdict:r.verdict||'',sections:(r.sections||[]).filter(x=>Array.isArray(x)),sources:r.sources||[]};drawDd();status('st2','');}
+ catch(err){status('st2','Diligence failed: '+(err?.message||'unknown error'));}
+ $('runDd').disabled=false;}
+async function runMemo(){const c=cur();if(!c||!S.dd){status('st3','Run diligence first.');return;}if(!sample||!S.live){drawDocs();status('st3',S.memo?'':'Live drafting runs when this page is opened in Claude.');return;}
+ $('runMemo').disabled=true;status('st3','Writing the memo…',true);S.memo='';S.email='';
+ try{await sample(MEMO_PROMPT(c,S.dd),{onText:({text})=>{S.memo=text;$('memo').textContent=text;}});status('st3','Writing the founder email…',true);
+  await sample(EMAIL_PROMPT(c,S.dd),{onText:({text})=>{S.email=text;$('email').textContent=text;}});status('st3','');}
+ catch(err){status('st3','Drafting failed: '+(err?.message||'unknown error'));}
+ $('runMemo').disabled=false;}
+
+$('askf').addEventListener('submit',runSource);$('demo').onclick=loadSaved;$('runDd').onclick=runDd;$('runMemo').onclick=runMemo;
+drawWeights();loadSaved();
+$('mode').textContent='Showing a saved run. Checking for live mode…';
+(async()=>{try{sample=window.claude?.use?await window.claude.use('sample'):null;}catch(e){sample=null;}
+ $('mode').textContent=sample?'Live mode: “Source startups” searches the web now.':'Saved-run mode: open this page in Claude for live web search.';})();
+setTimeout(()=>{if(!sample&&$('mode').textContent.startsWith('Showing'))$('mode').textContent='Saved-run mode: open this page in Claude for live web search.';},4000);
+}
+</script>
+</body>
+</html>
